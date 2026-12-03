@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Study Buddy</title>
+<style>
+  :root{
+    --bg:#fdf6f0; --card:#ffffff; --ink:#3b2f2f; --muted:#8b7d7a;
+    --pink:#ff8fa3; --pink-d:#f2668b; --mint:#8fd9c0; --lav:#b9a7f0;
+    --yellow:#ffd166; --line:#f0e2dc; --shadow:0 6px 18px rgba(120,80,80,.10);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;}
+  body{font-family:"Nunito",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    background:var(--bg); color:var(--ink); display:flex; justify-content:center;}
+  #app{width:100%; max-width:480px; height:100vh; display:flex; flex-direction:column;
+    background:var(--bg); position:relative; overflow:hidden;}
+  header{padding:12px 16px 10px; display:flex; align-items:center; gap:10px;
+    background:linear-gradient(160deg,#fff2ee,#fdf6f0); border-bottom:1px solid var(--line); flex:0 0 auto;}
+  header h1{font-size:18px; margin:0; letter-spacing:.3px;}
+  header .sub{font-size:11px; color:var(--muted); margin-top:1px;}
+  .coinbox{margin-left:auto; background:#fff6d9; border:1px solid #f2dfa0; color:#a5761b;
+    font-weight:800; font-size:14px; padding:6px 12px; border-radius:999px; white-space:nowrap;}
+  main{flex:1 1 auto; overflow-y:auto; padding:14px 16px 22px; -webkit-overflow-scrolling:touch;}
+  nav{flex:0 0 auto; display:flex; background:#fff; border-top:1px solid var(--line);
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom));}
+  nav button{flex:1; background:none; border:0; padding:6px 2px; font-family:inherit;
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    color:var(--muted); font-size:10px; font-weight:700; cursor:pointer; border-radius:12px;}
+  nav button .ic{font-size:19px; line-height:1;}
+  nav button.active{color:var(--pink-d); background:#fff0f3;}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:18px;
+    padding:14px; box-shadow:var(--shadow); margin-bottom:12px;}
+  .card h2{font-size:15px; margin:0 0 10px;}
+  .card h3{font-size:12.5px; margin:14px 0 8px; color:var(--muted); text-transform:uppercase; letter-spacing:.6px;}
+  .card p{font-size:13px; color:var(--muted); margin:0 0 10px; line-height:1.45;}
+  .btn{display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    background:var(--pink); color:#fff; border:0; border-radius:14px; padding:12px 18px;
+    font-family:inherit; font-weight:800; font-size:14px; cursor:pointer; width:100%;}
+  .btn:active{transform:scale(.98);}
+  .btn.ghost{background:#fff; color:var(--ink); border:1.5px solid var(--line);}
+  .btn.mint{background:var(--mint);} .btn.lav{background:var(--lav);}
+  .btn.yellow{background:var(--yellow); color:#6b4d0d;}
+  .btn.small{width:auto; padding:8px 12px; font-size:12px; border-radius:11px;}
+  .btn:disabled{opacity:.45;}
+  .row{display:flex; gap:8px;} .row > *{flex:1;}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;}
+  .chip{background:#fff; border:1.5px solid var(--line); border-radius:999px; padding:8px 14px;
+    font-size:13px; font-weight:700; color:var(--ink); cursor:pointer; font-family:inherit;}
+  .chip.on{background:var(--pink); border-color:var(--pink); color:#fff;}
+  .chip.small{padding:6px 11px; font-size:11.5px;}
+  .swatch{width:34px;height:34px;padding:0;border-radius:50%;}
+  input[type=text], input[type=search], input[type=number], input[type=password], textarea, select{
+    width:100%; font-family:inherit; font-size:14px; padding:12px 14px; border-radius:14px;
+    border:1.5px solid var(--line); background:#fff; color:var(--ink); margin-bottom:10px;}
+  input:focus, textarea:focus, select:focus{outline:2px solid #ffd7de; border-color:var(--pink);}
+  textarea{resize:vertical; min-height:70px;}
+  .petstage{position:relative; background:radial-gradient(circle at 50% 30%,#fff8f4,#f7e9e2);
+    border-radius:22px; border:1px solid var(--line); padding:6px; margin-bottom:12px;
+    box-shadow:var(--shadow); overflow:hidden;}
+  .petstage svg{display:block; width:100%; height:auto;}
+  .bubble{background:#fff; border:1px solid var(--line); border-radius:16px 16px 16px 4px;
+    padding:10px 13px; font-size:13px; line-height:1.4; margin-bottom:10px; box-shadow:var(--shadow);}
+  .bars{display:grid; gap:8px; margin-bottom:12px;}
+  .bar{display:flex; align-items:center; gap:8px; font-size:11.5px; font-weight:800; color:var(--muted);}
+  .bar .track{flex:1; height:9px; background:#f2e8e4; border-radius:999px; overflow:hidden;}
+  .bar .fill{height:100%; border-radius:999px; transition:width .35s;}
+  .tasks{display:grid; grid-template-columns:1fr 1fr; gap:9px;}
+  .task{background:#fff; border:1.5px solid var(--line); border-radius:16px; padding:11px 10px;
+    display:flex; flex-direction:column; align-items:center; gap:4px; cursor:pointer;
+    font-family:inherit; font-size:11.5px; font-weight:800; color:var(--ink); text-align:center;}
+  .task .e{font-size:21px;}
+  .task.done{background:#f0fbf6; border-color:var(--mint); opacity:.75;}
+  .shopgrid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+  .item{background:#fff; border:1.5px solid var(--line); border-radius:16px; padding:10px;
+    display:flex; flex-direction:column; gap:6px; align-items:center; text-align:center;}
+  .item .thumb{width:100%; height:52px; border-radius:12px; display:flex; align-items:center;
+    justify-content:center; font-size:24px; background:#faf4f1; border:1px solid var(--line);}
+  .item .nm{font-size:11.5px; font-weight:800; line-height:1.25;}
+  .item .pr{font-size:11px; font-weight:800; color:#a5761b;}
+  .item .own{font-size:10px; font-weight:800; color:var(--mint);}
+  .goal{background:#fff; border:1.5px solid var(--line); border-radius:16px; padding:11px 12px;
+    margin-bottom:9px; display:flex; gap:10px; align-items:flex-start;}
+  .goal.done{background:#f0fbf6; border-color:var(--mint);}
+  .goal .txt{flex:1; font-size:13px; font-weight:700; line-height:1.35;}
+  .goal .meta{font-size:10.5px; color:var(--muted); font-weight:700; margin-top:3px;}
+  .tick{width:26px; height:26px; min-width:26px; border-radius:9px; border:1.5px solid var(--line);
+    background:#fff; cursor:pointer; font-size:13px; display:flex; align-items:center;
+    justify-content:center; color:var(--ink);}
+  .goal.done .tick{background:var(--mint); border-color:var(--mint); color:#fff;}
+  .toast{position:fixed; left:50%; bottom:88px; transform:translateX(-50%) translateY(12px);
+    background:#3b2f2f; color:#fff; padding:11px 18px; border-radius:14px; font-size:13px;
+    font-weight:700; opacity:0; pointer-events:none; transition:.25s; z-index:60;
+    max-width:88vw; text-align:center;}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+  .center{text-align:center;}
+  .muted{color:var(--muted); font-size:12.5px; line-height:1.5;}
+  .badge{display:inline-block; background:#fff0f3; color:var(--pink-d); font-size:10.5px;
+    font-weight:800; padding:4px 9px; border-radius:999px; border:1px solid #ffd7de;}
+  .step{display:flex; gap:9px; align-items:flex-start; font-size:13px; padding:8px 0;
+    border-bottom:1px dashed var(--line);}
+  .step:last-child{border-bottom:0;}
+  .step .tick{margin-top:-2px;}
+  .step.done .lbl{text-decoration:line-through; color:var(--muted);}
+  .timer{font-size:26px; font-weight:900; letter-spacing:1px; text-align:center; margin:6px 0 4px;}
+  .memorial{filter:grayscale(.75); opacity:.9;}
+  hr{border:0; border-top:1px solid var(--line); margin:12px 0;}
+  .tabs{display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:10px;
+    scrollbar-width:none;}
+  .tabs::-webkit-scrollbar{display:none;}
+  .tabs .chip{white-space:nowrap; flex:0 0 auto;}
+  .xpbar{height:8px; background:#f2e8e4; border-radius:999px; overflow:hidden; margin:6px 0 10px;}
+  .xpbar .fill{height:100%; background:linear-gradient(90deg,var(--lav),var(--pink));}
+  .cal{display:grid; grid-template-columns:repeat(7,1fr); gap:5px; margin:8px 0;}
+  .cal div{aspect-ratio:1; border-radius:8px; background:#f4ece8; display:flex;
+    align-items:center; justify-content:center; font-size:9px; font-weight:800; color:#b9a89f;}
+  .cal div.on{background:var(--mint); color:#fff;}
+  .cal div.today{outline:2px solid var(--pink);}
+  .awards{display:grid; grid-template-columns:1fr 1fr; gap:9px;}
+  .award{border:1.5px solid var(--line); border-radius:16px; padding:10px; text-align:center;
+    background:#fff; opacity:.45;}
+  .award.unlocked{opacity:1; background:#fffaf0; border-color:var(--yellow);}
+  .award .ic{font-size:22px;}
+  .award .nm{font-size:11px; font-weight:800; margin-top:4px;}
+  .award .ds{font-size:10px; color:var(--muted); margin-top:2px; line-height:1.3;}
+  .flash{background:linear-gradient(150deg,#fff6f8,#fdf0f4); border:1.5px solid #ffd7de;
+    border-radius:20px; padding:26px 16px; text-align:center; min-height:150px;
+    display:flex; flex-direction:column; justify-content:center; gap:8px; cursor:pointer;}
+  .flash .q{font-size:19px; font-weight:900;}
+  .flash .a{font-size:15px; color:var(--pink-d); font-weight:800;}
+  .wheelwrap{position:relative; width:150px; height:150px; margin:6px auto 12px;}
+  .wheel{width:150px; height:150px; border-radius:50%; border:5px solid #fff;
+    box-shadow:var(--shadow); transition:transform 1.7s cubic-bezier(.17,.67,.2,1);
+    background:conic-gradient(#ffd166 0 60deg,#8fd9c0 60deg 120deg,#b9a7f0 120deg 180deg,
+      #ff8fa3 180deg 240deg,#7cc5e8 240deg 300deg,#f2a2b8 300deg 360deg);}
+  .wheelpin{position:absolute; top:-8px; left:50%; transform:translateX(-50%);
+    font-size:18px; z-index:2;}
+  .moods{display:flex; gap:8px; justify-content:space-between;}
+  .moods button{flex:1; background:#fff; border:1.5px solid var(--line); border-radius:14px;
+    padding:9px 0; font-size:20px; cursor:pointer;}
+  .moods button.on{background:#fff0f3; border-color:var(--pink);}
+  .entry{border-left:3px solid var(--line); padding:2px 0 2px 10px; margin-bottom:9px;}
+  .entry .d{font-size:10.5px; color:var(--muted); font-weight:800;}
+  .entry .t{font-size:13px; line-height:1.4;}
+  .trend{display:flex; align-items:flex-end; gap:5px; height:70px; margin:8px 0;}
+  .trend div{flex:1; background:var(--mint); border-radius:5px 5px 0 0; min-height:4px;}
+  .trickrow{display:flex; align-items:center; gap:9px; padding:8px 0; border-bottom:1px dashed var(--line); font-size:13px;}
+  .trickrow:last-child{border:0;}
+  .big{font-size:40px; text-align:center;}
+
+  /* auth */
+  .authwrap{display:flex; flex-direction:column; justify-content:center; min-height:100%;
+    padding:8px 4px 20px;}
+  .logo{font-size:52px; text-align:center; margin-bottom:2px;}
+  .authtitle{font-size:24px; font-weight:900; text-align:center; margin:0 0 6px; letter-spacing:-.3px;}
+  .authsub{font-size:13px; color:var(--muted); text-align:center; margin:0 0 18px; line-height:1.5;}
+  .seg{display:flex; background:#f5ece7; border-radius:14px; padding:4px; margin-bottom:14px;}
+  .seg button{flex:1; border:0; background:none; font-family:inherit; font-weight:800; font-size:13px;
+    padding:10px 0; border-radius:11px; color:var(--muted); cursor:pointer;}
+  .seg button.on{background:#fff; color:var(--pink-d); box-shadow:0 2px 8px rgba(120,80,80,.12);}
+  .field{font-size:11.5px; font-weight:800; color:var(--muted); margin:0 0 5px 2px;
+    text-transform:uppercase; letter-spacing:.6px;}
+  .err{color:#c94f63; font-size:12px; font-weight:700; margin:-4px 0 10px 2px; min-height:16px;}
+  .userpill{font-size:11px; font-weight:800; color:var(--muted); background:#f7ece8;
+    border-radius:999px; padding:5px 10px; border:1px solid var(--line);}
+  .struggle{display:flex; align-items:center; gap:9px; background:#fffaf5; border:1.5px solid #ffe0c9;
+    border-radius:14px; padding:9px 11px; margin-bottom:8px; font-size:13px; font-weight:700;}
+  .struggle .grow{flex:1; line-height:1.3;}
+  .struggle .sbj{font-size:10px; color:var(--muted); font-weight:800; text-transform:uppercase; letter-spacing:.5px;}
+  .picked{display:inline-flex; align-items:center; gap:5px; background:#fff0f3; border:1px solid #ffd7de;
+    color:var(--pink-d); font-size:10.5px; font-weight:800; padding:4px 9px; border-radius:999px; margin:0 5px 5px 0;}
+  .reqdot{color:var(--pink-d); font-size:11px; font-weight:900;}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div>
+      <h1 id="apptitle">🐾 Study Buddy</h1>
+      <div class="sub" id="appsub">Study buddy pet</div>
+    </div>
+    <div class="coinbox" id="coins">🪙 0</div>
+  </header>
+  <main id="view"></main>
+  <nav id="nav"></nav>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   STUDY BUDDY — single file
+   Accounts are local to this browser only.
+   ============================================================ */
+const STATE_KEY = 'studybuddy_state_v3';
+const ACC_KEY   = 'studybuddy_accounts_v3';
+const SESSION_KEY = 'studybuddy_session_v3';
+const DAY = 86400000;
+
+const SUBJECTS = ['Math','Science','ELA','Social Studies'];
+const SUBJECT_ICON = {Math:'➗', Science:'🔬', ELA:'📖', 'Social Studies':'🌍'};
+const TOPICS = {
+  Math:['Fractions','Algebra','Multiplication tables','Geometry','Word problems','Decimals','Long division','Test prep','Mental math'],
+  Science:['Cells & body systems','Chemistry basics','Ecosystems','Physics forces','Lab reports','Space','Scientific method','Vocab terms'],
+  ELA:['Reading comprehension','Essay writing','Vocabulary','Grammar','Book analysis','Spelling','Poetry','Citations','Public speaking'],
+  'Social Studies':['US history','World history','Geography','Civics & government','Map skills','Current events','Economics','Timelines']
+};
+
+const TEAMS = [
+  ['Arizona Cardinals','NFL','#97233F','#000000'],['Atlanta Falcons','NFL','#A71930','#000000'],
+  ['Baltimore Ravens','NFL','#241773','#9E7C0C'],['Buffalo Bills','NFL','#00338D','#C60C30'],
+  ['Carolina Panthers','NFL','#0085CA','#101820'],['Chicago Bears','NFL','#0B162A','#C83803'],
+  ['Cincinnati Bengals','NFL','#FB4F14','#000000'],['Cleveland Browns','NFL','#311D00','#FF3C00'],
+  ['Dallas Cowboys','NFL','#003594','#869397'],['Denver Broncos','NFL','#FB4F14','#002244'],
+  ['Detroit Lions','NFL','#0076B6','#B0B7BC'],['Green Bay Packers','NFL','#203731','#FFB612'],
+  ['Houston Texans','NFL','#03202F','#A71930'],['Indianapolis Colts','NFL','#002C5F','#A2AAAD'],
+  ['Jacksonville Jaguars','NFL','#006778','#D7A22A'],['Kansas City Chiefs','NFL','#E31837','#FFB81C'],
+  ['Las Vegas Raiders','NFL','#000000','#A5ACAF'],['Los Angeles Chargers','NFL','#0080C6','#FFC20E'],
+  ['Los Angeles Rams','NFL','#003594','#FFA300'],['Miami Dolphins','NFL','#008E97','#FC4C02'],
+  ['Minnesota Vikings','NFL','#4F2683','#FFC62F'],['New England Patriots','NFL','#002244','#C60C30'],
+  ['New Orleans Saints','NFL','#101820','#D3BC8D'],['New York Giants','NFL','#0B2265','#A71930'],
+  ['New York Jets','NFL','#125740','#FFFFFF'],['Philadelphia Eagles','NFL','#004C54','#A5ACAF'],
+  ['Pittsburgh Steelers','NFL','#FFB612','#101820'],['San Francisco 49ers','NFL','#AA0000','#B3995D'],
+  ['Seattle Seahawks','NFL','#002244','#69BE28'],['Tampa Bay Buccaneers','NFL','#D50A0A','#FF7900'],
+  ['Tennessee Titans','NFL','#0C2340','#4B92DB'],['Washington Commanders','NFL','#5A1414','#FFB612'],
+  ['Atlanta Hawks','NBA','#E03A3E','#26282A'],['Boston Celtics','NBA','#007A33','#BA9653'],
+  ['Brooklyn Nets','NBA','#000000','#FFFFFF'],['Charlotte Hornets','NBA','#1D1160','#00788C'],
+  ['Chicago Bulls','NBA','#CE1141','#000000'],['Cleveland Cavaliers','NBA','#860038','#FDBB30'],
+  ['Dallas Mavericks','NBA','#00538C','#B8C4CA'],['Denver Nuggets','NBA','#0E2240','#FEC524'],
+  ['Detroit Pistons','NBA','#C8102E','#1D42BA'],['Golden State Warriors','NBA','#1D428A','#FFC72C'],
+  ['Houston Rockets','NBA','#CE1141','#000000'],['Indiana Pacers','NBA','#002D62','#FDBB30'],
+  ['LA Clippers','NBA','#C8102E','#1D428A'],['Los Angeles Lakers','NBA','#552583','#FDB927'],
+  ['Memphis Grizzlies','NBA','#5D76A9','#12173F'],['Miami Heat','NBA','#98002E','#F9A01B'],
+  ['Milwaukee Bucks','NBA','#00471B','#EEE1C6'],['Minnesota Timberwolves','NBA','#0C2340','#78BE20'],
+  ['New Orleans Pelicans','NBA','#0C2340','#C8102E'],['New York Knicks','NBA','#006BB6','#F58426'],
+  ['Oklahoma City Thunder','NBA','#007AC1','#EF3B24'],['Orlando Magic','NBA','#0077C0','#C4CED4'],
+  ['Philadelphia 76ers','NBA','#006BB6','#ED174C'],['Phoenix Suns','NBA','#1D1160','#E56020'],
+  ['Portland Trail Blazers','NBA','#E03A3E','#000000'],['Sacramento Kings','NBA','#5A2D81','#63727A'],
+  ['San Antonio Spurs','NBA','#C4CED4','#000000'],['Toronto Raptors','NBA','#CE1141','#000000'],
+  ['Utah Jazz','NBA','#002B5C','#00471B'],['Washington Wizards','NBA','#002B5C','#E31837'],
+  ['Arizona Diamondbacks','MLB','#A71930','#E3D4AD'],['Athletics','MLB','#003831','#EFB21E'],
+  ['Atlanta Braves','MLB','#CE1141','#13274F'],['Baltimore Orioles','MLB','#DF4601','#000000'],
+  ['Boston Red Sox','MLB','#BD3039','#0C2340'],['Chicago Cubs','MLB','#0E3386','#CC3433'],
+  ['Chicago White Sox','MLB','#27251F','#C4CED4'],['Cincinnati Reds','MLB','#C6011F','#000000'],
+  ['Cleveland Guardians','MLB','#00385D','#E50022'],['Colorado Rockies','MLB','#33006F','#C4CED4'],
+  ['Detroit Tigers','MLB','#0C2340','#FA4616'],['Houston Astros','MLB','#EB6E1F','#002D62'],
+  ['Kansas City Royals','MLB','#004687','#BD9B60'],['Los Angeles Angels','MLB','#BA0021','#003263'],
+  ['Los Angeles Dodgers','MLB','#005A9C','#EF3E42'],['Miami Marlins','MLB','#00A3E0','#EF3340'],
+  ['Milwaukee Brewers','MLB','#12284B','#FFC52F'],['Minnesota Twins','MLB','#002B5C','#D31145'],
+  ['New York Mets','MLB','#002D72','#FF5910'],['New York Yankees','MLB','#0C2340','#C4CED4'],
+  ['Philadelphia Phillies','MLB','#E81828','#002D72'],['Pittsburgh Pirates','MLB','#27251F','#FDB827'],
+  ['San Diego Padres','MLB','#2F241D','#FFC425'],['San Francisco Giants','MLB','#FD5A1E','#27251F'],
+  ['Seattle Mariners','MLB','#0C2C56','#005C5C'],['St. Louis Cardinals','MLB','#C41E3A','#0C2340'],
+  ['Tampa Bay Rays','MLB','#092C5C','#8FBCE6'],['Texas Rangers','MLB','#003278','#C0111F'],
+  ['Toronto Blue Jays','MLB','#134A8E','#E8291C'],['Washington Nationals','MLB','#AB0003','#14225A'],
+  ['Anaheim Ducks','NHL','#F47A38','#B9975B'],['Boston Bruins','NHL','#FFB81C','#000000'],
+  ['Buffalo Sabres','NHL','#003087','#FFB81C'],['Calgary Flames','NHL','#D2001C','#FAAF19'],
+  ['Carolina Hurricanes','NHL','#CC0000','#000000'],['Chicago Blackhawks','NHL','#CF0A2C','#000000'],
+  ['Colorado Avalanche','NHL','#6F263D','#236192'],['Columbus Blue Jackets','NHL','#002654','#CE1126'],
+  ['Dallas Stars','NHL','#006847','#8F8F8C'],['Detroit Red Wings','NHL','#CE1126','#FFFFFF'],
+  ['Edmonton Oilers','NHL','#041E42','#FF4C00'],['Florida Panthers','NHL','#041E42','#C8102E'],
+  ['Los Angeles Kings','NHL','#111111','#A2AAAD'],['Minnesota Wild','NHL','#154734','#A6192E'],
+  ['Montréal Canadiens','NHL','#AF1E2D','#192168'],['Nashville Predators','NHL','#FFB81C','#041E42'],
+  ['New Jersey Devils','NHL','#CE1126','#000000'],['New York Islanders','NHL','#00539B','#F47D30'],
+  ['New York Rangers','NHL','#0038A8','#CE1126'],['Ottawa Senators','NHL','#C52032','#000000'],
+  ['Philadelphia Flyers','NHL','#F74902','#000000'],['Pittsburgh Penguins','NHL','#000000','#FCB514'],
+  ['San Jose Sharks','NHL','#006D75','#EA7200'],['Seattle Kraken','NHL','#001628','#99D9D9'],
+  ['St. Louis Blues','NHL','#002F87','#FCB514'],['Tampa Bay Lightning','NHL','#002868','#FFFFFF'],
+  ['Toronto Maple Leafs','NHL','#00205B','#FFFFFF'],['Utah Mammoth','NHL','#69B3E7','#0C2340'],
+  ['Vancouver Canucks','NHL','#00205B','#00843D'],['Vegas Golden Knights','NHL','#B4975A','#333F42'],
+  ['Washington Capitals','NHL','#041E42','#C8102E'],['Winnipeg Jets','NHL','#041E42','#004C97'],
+  ['Atlanta United','MLS','#80000A','#221F1F'],['Austin FC','MLS','#00B140','#000000'],
+  ['Charlotte FC','MLS','#1A85C8','#000000'],['Chicago Fire','MLS','#7CCDEF','#FF0000'],
+  ['FC Cincinnati','MLS','#FE5000','#003087'],['Colorado Rapids','MLS','#960A2C','#8DB9CA'],
+  ['Columbus Crew','MLS','#FEDD00','#000000'],['D.C. United','MLS','#231F20','#EF3E42'],
+  ['FC Dallas','MLS','#E81F3D','#0C2340'],['Houston Dynamo','MLS','#FF6B00','#101820'],
+  ['Inter Miami CF','MLS','#F7B5CD','#231F20'],['LA Galaxy','MLS','#00245D','#FFD200'],
+  ['Los Angeles FC','MLS','#000000','#C39E6D'],['Minnesota United','MLS','#8CD2F4','#231F20'],
+  ['CF Montréal','MLS','#0033A1','#000000'],['Nashville SC','MLS','#ECE83A','#1A181B'],
+  ['New England Revolution','MLS','#0A2141','#CE0E2D'],['New York City FC','MLS','#6CACE4','#041E42'],
+  ['New York Red Bulls','MLS','#E6002E','#003087'],['Orlando City SC','MLS','#61259E','#FDE192'],
+  ['Philadelphia Union','MLS','#071B2C','#B19B69'],['Portland Timbers','MLS','#004812','#D69F4C'],
+  ['Real Salt Lake','MLS','#B30838','#F4C430'],['San Diego FC','MLS','#00B4D8','#0A1A2F'],
+  ['San Jose Earthquakes','MLS','#0051BA','#000000'],['Seattle Sounders','MLS','#5D9741','#005595'],
+  ['Sporting Kansas City','MLS','#91B0D5','#002F65'],['St. Louis City SC','MLS','#DA291C','#0A1819'],
+  ['Toronto FC','MLS','#D4162F','#3A3A3A'],['Vancouver Whitecaps','MLS','#04265F','#95BFE5'],
+  ['BC Lions','CFL','#F37021','#000000'],['Calgary Stampeders','CFL','#C8102E','#000000'],
+  ['Edmonton Elks','CFL','#006341','#FFB81C'],['Saskatchewan Roughriders','CFL','#006341','#FFFFFF'],
+  ['Winnipeg Blue Bombers','CFL','#002F87','#FDB927'],['Hamilton Tiger-Cats','CFL','#FFB81C','#000000'],
+  ['Toronto Argonauts','CFL','#002B5C','#6CA9DE'],['Ottawa Redblacks','CFL','#000000','#C8102E'],
+  ['Montréal Alouettes','CFL','#12284C','#C8102E'],
+  ['Atlanta Dream','WNBA','#C8102E','#5091CD'],['Chicago Sky','WNBA','#418FDE','#FFCD00'],
+  ['Connecticut Sun','WNBA','#E35205','#0C2340'],['Dallas Wings','WNBA','#0C2340','#C4D600'],
+  ['Indiana Fever','WNBA','#C8102E','#002D62'],['Las Vegas Aces','WNBA','#BA0C2F','#000000'],
+  ['Los Angeles Sparks','WNBA','#552583','#FDB927'],['Minnesota Lynx','WNBA','#0C2340','#78BE20'],
+  ['New York Liberty','WNBA','#6ECEB2','#000000'],['Phoenix Mercury','WNBA','#3C286E','#CB6015'],
+  ['Seattle Storm','WNBA','#2C5234','#FFC425'],['Washington Mystics','WNBA','#002B5C','#E31837'],
+  ['Golden State Valkyries','WNBA','#5D2B8E','#B5A36A']
+];
+const KIT_TYPES = [
+  {id:'jersey', label:'Jersey', price:120, icon:'👕'},
+  {id:'cap', label:'Snapback', price:70, icon:'🧢'},
+  {id:'hoodie', label:'Hoodie', price:150, icon:'🥼'}
+];
+const TEAM_ITEMS = [];
+TEAMS.forEach(([team,league,c1,c2])=>{
+  KIT_TYPES.forEach(k=>{
+    TEAM_ITEMS.push({id:`kit:${league}:${team}:${k.id}`, name:`${team} ${k.label}`, team, league,
+      slot:k.id, price:k.price, c1, c2, icon:k.icon, kind:'kit'});
+  });
+});
+
+const FOODS = [
+  {id:'f:kibble', name:'Kibble Bowl', icon:'🥣', price:10, hunger:18, happy:4},
+  {id:'f:carrot', name:'Crunchy Carrot', icon:'🥕', price:12, hunger:12, happy:6},
+  {id:'f:bone', name:'Chew Bone', icon:'🦴', price:18, hunger:24, happy:10},
+  {id:'f:fish', name:'Fresh Fish', icon:'🐟', price:22, hunger:32, happy:12},
+  {id:'f:apple', name:'Study Apple', icon:'🍎', price:14, hunger:15, happy:8},
+  {id:'f:steak', name:'Juicy Steak', icon:'🥩', price:40, hunger:50, happy:18},
+  {id:'f:cake', name:'Study Cake', icon:'🍰', price:55, hunger:40, happy:26},
+  {id:'f:pumpkin', name:'Pumpkin Purée', icon:'🎃', price:26, hunger:26, happy:14}
+];
+const GEAR = [
+  {id:'g:bandana', name:'Bandana', icon:'🧣', price:60, c1:'#ff8fa3', c2:'#fff', slot:'accessory', kind:'gear'},
+  {id:'g:bowtie', name:'Bow Tie', icon:'🎀', price:70, c1:'#b9a7f0', c2:'#fff', slot:'accessory', kind:'gear'},
+  {id:'g:shades', name:'Cool Shades', icon:'🕶️', price:90, c1:'#3b2f2f', c2:'#fff', slot:'accessory', kind:'gear'},
+  {id:'g:crown', name:'Tiny Crown', icon:'👑', price:180, c1:'#ffd166', c2:'#fff3c4', slot:'accessory', kind:'gear'},
+  {id:'g:scarf', name:'Winter Scarf', icon:'🧤', price:85, c1:'#8fd9c0', c2:'#fff', slot:'accessory', kind:'gear'},
+  {id:'g:flower', name:'Flower Clip', icon:'🌸', price:45, c1:'#ffb3d1', c2:'#fff', slot:'accessory', kind:'gear'},
+  {id:'g:bell', name:'Jingle Bell', icon:'🔔', price:50, c1:'#ffd166', c2:'#fff', slot:'accessory', kind:'gear'},
+  {id:'g:glasses', name:'Study Glasses', icon:'👓', price:110, c1:'#8b7d7a', c2:'#fff', slot:'accessory', kind:'gear'},
+  {id:'g:sweater', name:'Cozy Sweater', icon:'🧶', price:130, c1:'#f2a2b8', c2:'#fff', slot:'jersey', kind:'gear'},
+  {id:'g:raincoat', name:'Rain Coat', icon:'🧥', price:140, c1:'#7cc5e8', c2:'#fff', slot:'jersey', kind:'gear'},
+  {id:'g:backpack', name:'Study Backpack', icon:'🎒', price:160, c1:'#b9a7f0', c2:'#fff', slot:'jersey', kind:'gear'},
+  {id:'g:beanie', name:'Knit Beanie', icon:'🧶', price:75, c1:'#c98f6a', c2:'#fff', slot:'cap', kind:'gear'},
+  {id:'g:partyhat', name:'Party Hat', icon:'🥳', price:95, c1:'#ff8fa3', c2:'#ffd166', slot:'cap', kind:'gear'},
+  {id:'g:gradcap', name:'Grad Cap', icon:'🎓', price:200, c1:'#3b2f2f', c2:'#ffd166', slot:'cap', kind:'gear'}
+];
+const ROOMS = [
+  {id:'r:room', name:'Cozy Bedroom', icon:'🛏️', price:0},
+  {id:'r:park', name:'Sunny Park', icon:'🌳', price:150},
+  {id:'r:library', name:'Library Nook', icon:'📚', price:200},
+  {id:'r:cafe', name:'Corner Café', icon:'☕', price:220},
+  {id:'r:beach', name:'Beach Day', icon:'🏖️', price:260},
+  {id:'r:space', name:'Stargazing', icon:'🌌', price:320},
+  {id:'r:class', name:'Classroom', icon:'🏫', price:180}
+];
+const BOOSTS = [
+  {id:'b:shield', name:'Safe Streak Shield', icon:'🛡️', price:250, kind:'boost',
+   desc:'Blocks the death rule for 7 days if you miss care.'},
+  {id:'b:snack', name:'Mystery Treat Pack', icon:'🎁', price:80, kind:'boost',
+   desc:'Adds 3 random foods to your pantry.'},
+  {id:'b:double', name:'XP Doubler (24h)', icon:'✨', price:180, kind:'boost',
+   desc:'Double XP from every action for a day.'}
+];
+const FUR_COLORS = ['#f4b183','#e8a87c','#d9a066','#c9c9c9','#f2d5c4','#a9907e','#7b6b63','#f5e6da','#e7c9b7','#5c4a42','#ffffff','#333333'];
+const PATTERNS = [['plain','Plain'],['spots','Spots'],['stripes','Stripes'],['patch','Patch'],['tuxedo','Tuxedo']];
+
+const ACHIEVEMENTS = [
+  {id:'a:first', name:'First Care', ds:'Complete a care task', ic:'🐣', coins:20, check:s=>Object.keys(s.tasksToday).filter(k=>k!=='__bonus').length>0 || s.streak>1},
+  {id:'a:s3', name:'Three Days', ds:'3-day care streak', ic:'🔥', coins:30, check:s=>s.best>=3},
+  {id:'a:s7', name:'Week Warrior', ds:'7-day care streak', ic:'🌟', coins:60, check:s=>s.best>=7},
+  {id:'a:s14', name:'Fortnight', ds:'14-day care streak', ic:'💎', coins:120, check:s=>s.best>=14},
+  {id:'a:s30', name:'Month Strong', ds:'30-day care streak', ic:'🏆', coins:300, check:s=>s.best>=30},
+  {id:'a:g5', name:'Goal Setter', ds:'Finish 5 goals', ic:'🎯', coins:40, check:s=>s.goalsDone>=5},
+  {id:'a:g25', name:'Goal Machine', ds:'Finish 25 goals', ic:'🎖️', coins:150, check:s=>s.goalsDone>=25},
+  {id:'a:f10', name:'Card Shark', ds:'Master 10 flashcards', ic:'🃏', coins:40, check:s=>s.cardsMastered>=10},
+  {id:'a:q10', name:'Quiz Whiz', ds:'10 correct quiz answers', ic:'🧠', coins:50, check:s=>s.quizRight>=10},
+  {id:'a:c500', name:'Coin Collector', ds:'Hold 500 coins at once', ic:'🪙', coins:50, check:s=>s.coins>=500},
+  {id:'a:l5', name:'Level 5', ds:'Reach pet level 5', ic:'📈', coins:60, check:s=>s.level>=5},
+  {id:'a:l10', name:'Level 10', ds:'Reach pet level 10', ic:'🚀', coins:150, check:s=>s.level>=10},
+  {id:'a:shop10', name:'Big Spender', ds:'Buy 10 items', ic:'🛍️', coins:60, check:s=>s.purchases>=10},
+  {id:'a:hw5', name:'Homework Hero', ds:'Upload 5 assignments', ic:'📚', coins:50, check:s=>s.hwCount>=5},
+  {id:'a:night', name:'Night Owl', ds:'Study after 10pm', ic:'🌙', coins:30, check:s=>s.nightOwl},
+  {id:'a:morning', name:'Early Bird', ds:'Care before 8am', ic:'🌅', coins:30, check:s=>s.earlyBird},
+  {id:'a:notes', name:'Note Taker', ds:'Write 5 notes', ic:'✏️', coins:40, check:s=>s.notes.length>=5},
+  {id:'a:breathe', name:'Deep Breaths', ds:'Finish a breathing round', ic:'🫧', coins:25, check:s=>s.breathes>=1},
+  {id:'a:trick', name:'Trick Trainer', ds:'Teach 3 tricks', ic:'🐕', coins:70, check:s=>s.tricks.length>=3},
+  {id:'a:struggle', name:'Know Thyself', ds:'Name 3 struggles', ic:'🔍', coins:35, check:s=>s.topics.length>=3}
+];
+const TRICKS = [
+  {id:'t:sit', name:'Sit', lvl:1}, {id:'t:paw', name:'Shake Paw', lvl:2},
+  {id:'t:roll', name:'Roll Over', lvl:3}, {id:'t:spin', name:'Spin', lvl:4},
+  {id:'t:speak', name:'Speak', lvl:5}, {id:'t:fetch', name:'Fetch', lvl:6},
+  {id:'t:highfive', name:'High Five', lvl:8}, {id:'t:bow', name:'Take a Bow', lvl:10}
+];
+
+/* ---------- state ---------- */
+let state = freshState();
+let currentUser = null;
+let accounts = {};
+let ui = { tab:'home', studyTab:'homework', petTab:'overview', shopTab:'food',
+  shopLeague:'All', shopQuery:'', shopLimit:24, goalSubject:'Math', cardSubject:'Math',
+  quizIdx:null, quizShown:false, flashFlip:false, authMode:'login' };
+let timers = {};
+
+function freshState(){
+  return {
+    onboarded:false, coins:80, streak:0, best:0, lastCare:null, lastDay:null,
+    tasksToday:{}, goals:[], goalsDone:0, owned:['r:room'], pantry:{},
+    equipped:{jersey:null,cap:null,accessory:null,room:'r:room'},
+    happiness:75, hunger:72, homework:[], notes:[], journal:[], flash:[], grades:[], schedule:[],
+    shieldUntil:0, xpBonusUntil:0, xp:0, level:1, subjects:[], topics:[], tricks:[],
+    achievements:[], purchases:0, hwCount:0, cardsMastered:0, quizRight:0, breathes:0,
+    nightOwl:false, earlyBird:false, studyLog:{}, careLog:[], spinDay:null,
+    quest:null, questDone:0, sound:true,
+    pet:{type:null, name:'', fur:'#f4b183', pattern:'plain', alive:true, diedOn:null, bornOn:null}
+  };
+}
+
+/* ---------- account storage ---------- */
+function loadAccounts(){
+  try{ accounts = JSON.parse(localStorage.getItem(ACC_KEY)) || {}; }catch(e){ accounts = {}; }
+}
+function saveAccounts(){ localStorage.setItem(ACC_KEY, JSON.stringify(accounts)); }
+function hashPass(s){
+  let h = 5381;
+  for(let i=0;i<s.length;i++) h = ((h<<5)+h+s.charCodeAt(i))>>>0;
+  return h.toString(36) + s.length;
+}
+function save(){
+  if(!currentUser) return;
+  if(accounts[currentUser]) { accounts[currentUser].state = state; saveAccounts(); }
+}
+function loginUser(u){
+  currentUser = u;
+  state = Object.assign(freshState(), accounts[u].state || {});
+  localStorage.setItem(SESSION_KEY, u);
+  ui.tab = 'home';
+  draft = { step:0, type:null, name:'', fur:FUR_COLORS[0], subjects:[], topics:[], activeSubject:null };
+}
+function logoutUser(){
+  clearTimers();
+  currentUser = null;
+  state = freshState();
+  localStorage.removeItem(SESSION_KEY);
+  ui = Object.assign(ui, { tab:'home', authMode:'login', shopQuery:'', shopLeague:'All', shopLimit:24 });
+  render();
+  toast('Logged out 👋');
+}
+function guestName(){
+  return 'guest' + Math.floor(1000 + Math.random()*9000);
+}
+
+/* ---------- helpers ---------- */
+function toast(m){
+  const t = document.getElementById('toast');
+  t.textContent = m; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+function shade(hex, amt){
+  const n = parseInt(hex.slice(1),16);
+  let r=clamp((n>>16)+amt,0,255), g=clamp(((n>>8)&255)+amt,0,255), b=clamp((n&255)+amt,0,255);
+  return '#'+(1<<24|r<<16|g<<8|b).toString(16).slice(1);
+}
+function clamp(n,a,b){ return Math.max(a,Math.min(b,n)); }
+function todayKey(){ return new Date().toDateString(); }
+function daysSince(ts){ return ts ? Math.floor((Date.now()-ts)/DAY) : 999; }
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function shuffle(a){ const c=[...a]; for(let i=c.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [c[i],c[j]]=[c[j],c[i]]; } return c; }
+
+let actx=null;
+function beep(f=660,d=.07,type='sine'){
+  if(!state.sound) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(), g=actx.createGain();
+    o.type=type; o.frequency.value=f; o.connect(g); g.connect(actx.destination);
+    g.gain.setValueAtTime(.07,actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);
+    o.start(); o.stop(actx.currentTime+d);
+  }catch(e){}
+}
+
+function xpNeed(){ return 100 + (state.level-1)*60; }
+function addXP(n){
+  state.xp += (state.xpBonusUntil > Date.now()) ? n*2 : n;
+  while(state.xp >= xpNeed()){ state.xp -= xpNeed(); state.level++; state.coins += 50;
+    toast(`📈 ${state.pet.name} reached level ${state.level}! +50 coins`); beep(880,.12); }
+  save();
+}
+function checkAch(){
+  ACHIEVEMENTS.forEach(a=>{
+    if(state.achievements.includes(a.id)) return;
+    if(a.check(state)){
+      state.achievements.push(a.id); state.coins += a.coins;
+      toast(`${a.ic} Achievement: ${a.name} (+${a.coins})`); beep(920,.1,'triangle');
+    }
+  });
+  save();
+}
+
+const QUESTS = [
+  {id:'q:tasks', txt:'Finish 3 care tasks', target:3},
+  {id:'q:focus', txt:'Complete 1 focus block', target:1},
+  {id:'q:cards', txt:'Review 8 flashcards', target:8},
+  {id:'q:goal', txt:'Finish 1 goal', target:1},
+  {id:'q:note', txt:'Write 1 note', target:1},
+  {id:'q:quiz', txt:'Answer 5 quiz questions right', target:5}
+];
+function rollQuest(force){
+  const t = todayKey();
+  if(!force && state.quest && state.quest.day === t) return;
+  const q = QUESTS[Math.floor(Math.random()*QUESTS.length)];
+  state.quest = {id:q.id, txt:q.txt, target:q.target, prog:0, day:t, claimed:false};
+  save();
+}
+function questProg(id, n=1){
+  if(!state.quest || state.quest.claimed || state.quest.id !== id) return;
+  state.quest.prog = Math.min(state.quest.target, state.quest.prog + n);
+  save();
+}
+
+function rollover(){
+  const t = todayKey();
+  if(state.lastDay !== t){
+    state.lastDay = t; state.tasksToday = {};
+    state.hunger = clamp(state.hunger-26,0,100);
+    state.happiness = clamp(state.happiness-14,0,100);
+    rollQuest(true); save();
+  }
+  if(!state.quest || state.quest.day !== t) rollQuest();
+}
+function checkVitals(){
+  if(!state.pet.alive || !state.lastCare) return;
+  if(daysSince(state.lastCare) >= 7){
+    if(state.shieldUntil > Date.now()){
+      state.shieldUntil = 0; state.streak = 0; state.lastCare = Date.now();
+      state.happiness = clamp(state.happiness+10,0,100);
+      toast('🛡️ Your Safe Streak Shield saved your pet!');
+    } else {
+      state.pet.alive = false; state.pet.diedOn = Date.now(); state.streak = 0;
+    }
+    save();
+  }
+}
+function touchCare(){
+  const gap = daysSince(state.lastCare);
+  if(gap === 1) state.streak++; else if(gap > 1 || !state.lastCare) state.streak = 1;
+  state.best = Math.max(state.best, state.streak);
+  state.lastCare = Date.now();
+  state.careLog = [...state.careLog.filter(d=>daysSince(d) < 60), Date.now()];
+  if([3,7,14,30].includes(state.streak)){
+    const bonus = state.streak === 30 ? 250 : state.streak * 10;
+    state.coins += bonus; toast(`🔥 ${state.streak}-day streak! +${bonus} coins`); beep(784,.12);
+  }
+  const h = new Date().getHours();
+  if(h >= 22) state.nightOwl = true;
+  if(h < 8) state.earlyBird = true;
+  save(); checkAch();
+}
+function checkDayBonus(){
+  const done = Object.keys(state.tasksToday).filter(k=>k!=='__bonus').length;
+  if(done === 4 && !state.tasksToday.__bonus){
+    state.tasksToday.__bonus = true; state.coins += 25;
+    toast('🌟 All daily tasks done! +25 coins'); save();
+  }
+}
+
+function findItem(id){
+  return TEAM_ITEMS.find(i=>i.id===id) || GEAR.find(i=>i.id===id) ||
+    FOODS.find(i=>i.id===id) || BOOSTS.find(i=>i.id===id) || ROOMS.find(i=>i.id===id);
+}
+
+/* ---------- pet art ---------- */
+function roomArt(roomId){
+  const r = roomId || 'r:room';
+  if(r === 'r:park') return `<rect width="200" height="200" fill="#cdeafd"/><circle cx="158" cy="42" r="18" fill="#ffe08a"/>
+    <ellipse cx="30" cy="150" rx="46" ry="22" fill="#a9dfb4"/><ellipse cx="175" cy="145" rx="40" ry="20" fill="#a9dfb4"/>
+    <rect x="42" y="96" width="9" height="54" fill="#9c7a5c"/><circle cx="46" cy="92" r="24" fill="#8ecd9c"/>
+    <rect y="168" width="200" height="32" fill="#bfe6c6"/>`;
+  if(r === 'r:library') return `<rect width="200" height="200" fill="#f3e6d5"/>
+    <rect x="0" y="0" width="200" height="16" fill="#d9c3a7"/>
+    ${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${6+i*25}" y="22" width="17" height="46" rx="3" fill="${['#c98f6a','#8fae95','#b9a7f0','#ffb3c1'][i%4]}"/>`).join('')}
+    <rect y="170" width="200" height="30" fill="#c9ab8b"/>`;
+  if(r === 'r:cafe') return `<rect width="200" height="200" fill="#f6e9dd"/>
+    <circle cx="40" cy="60" r="20" fill="#ffe6b8"/><circle cx="160" cy="52" r="16" fill="#ffd9e2"/>
+    <rect y="160" width="200" height="40" fill="#b98a63"/><rect x="150" y="120" width="30" height="42" rx="4" fill="#8a6350"/>`;
+  if(r === 'r:beach') return `<rect width="200" height="200" fill="#bfe9ff"/><circle cx="150" cy="40" r="20" fill="#ffe08a"/>
+    <rect y="110" width="200" height="34" fill="#9bd8f2"/><rect y="138" width="200" height="62" fill="#f2ddb4"/>
+    <path d="M20,132 q10,-16 20,0" stroke="#fff" stroke-width="2" fill="none"/>`;
+  if(r === 'r:space') return `<rect width="200" height="200" fill="#2b2450"/>
+    ${[...Array(26)].map(()=>`<circle cx="${Math.random()*200|0}" cy="${Math.random()*140|0}" r="${1+Math.random()*1.6}" fill="#fff" opacity=".8"/>`).join('')}
+    <circle cx="162" cy="34" r="16" fill="#f3ecd0"/><rect y="162" width="200" height="38" fill="#3d3567"/>`;
+  if(r === 'r:class') return `<rect width="200" height="200" fill="#eef4f8"/>
+    <rect x="18" y="20" width="164" height="56" rx="5" fill="#3e5c50"/><rect x="24" y="26" width="152" height="44" rx="3" fill="#4e7a68"/>
+    <rect y="168" width="200" height="32" fill="#cbb49a"/>`;
+  return `<rect width="200" height="200" fill="#fdf2ec"/><rect y="150" width="200" height="50" fill="#eddcd2"/>
+    <rect x="18" y="96" width="42" height="58" rx="6" fill="#c9a998"/>
+    <rect x="150" y="88" width="34" height="66" rx="5" fill="#b9a7f0" opacity=".6"/>`;
+}
+function petSVG(pet, opts={}){
+  const fur = pet.fur || '#f4b183', dark = shade(fur,-30), light = shade(fur,34);
+  const j = state.equipped.jersey ? findItem(state.equipped.jersey) : null;
+  const cap = state.equipped.cap ? findItem(state.equipped.cap) : null;
+  const acc = state.equipped.accessory ? findItem(state.equipped.accessory) : null;
+  const sad = opts.sad, dead = !pet.alive, isCat = pet.type === 'cat';
+
+  const eyes = dead
+    ? `<path d="M82,74 l8,8 M90,74 l-8,8" stroke="#3b2f2f" stroke-width="3" stroke-linecap="round"/>
+       <path d="M110,74 l8,8 M118,74 l-8,8" stroke="#3b2f2f" stroke-width="3" stroke-linecap="round"/>`
+    : (sad
+      ? `<path d="M80,80 q6,6 12,0" stroke="#3b2f2f" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+         <path d="M108,80 q6,6 12,0" stroke="#3b2f2f" stroke-width="3.4" fill="none" stroke-linecap="round"/>`
+      : `<circle cx="86" cy="78" r="5.2" fill="#3b2f2f"/><circle cx="114" cy="78" r="5.2" fill="#3b2f2f"/>
+         <circle cx="88" cy="76" r="1.8" fill="#fff"/><circle cx="116" cy="76" r="1.8" fill="#fff"/>`);
+
+  const ears = isCat
+    ? `<path d="M70,62 L74,24 L102,48 Z" fill="${fur}" stroke="${dark}" stroke-width="2.5" stroke-linejoin="round"/>
+       <path d="M75,58 L78,36 L94,50 Z" fill="#ffc2cf"/>
+       <path d="M130,62 L126,24 L98,48 Z" fill="${fur}" stroke="${dark}" stroke-width="2.5" stroke-linejoin="round"/>
+       <path d="M125,58 L122,36 L106,50 Z" fill="#ffc2cf"/>`
+    : `<ellipse cx="64" cy="86" rx="15" ry="27" fill="${dark}" transform="rotate(-14 64 86)"/>
+       <ellipse cx="136" cy="86" rx="15" ry="27" fill="${dark}" transform="rotate(14 136 86)"/>`;
+
+  const muzzle = isCat
+    ? `<path d="M96,90 L100,95 L104,90 Z" fill="#ffb3c1"/>
+       <path d="M100,95 v5" stroke="#3b2f2f" stroke-width="2" stroke-linecap="round"/>
+       <path d="M86,97 h-14 M86,103 h-14 M114,97 h14 M114,103 h14" stroke="${dark}" stroke-width="1.4" stroke-linecap="round" opacity=".55"/>`
+    : `<ellipse cx="100" cy="96" rx="17" ry="12" fill="${light}"/>
+       <ellipse cx="100" cy="90" rx="7" ry="5" fill="#3b2f2f"/>
+       <path d="M100,96 v6" stroke="#3b2f2f" stroke-width="2" stroke-linecap="round"/>
+       <path d="M92,105 q8,9 16,0" stroke="#3b2f2f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+       ${sad||dead?'':`<path d="M100,104 q6,10 12,4" stroke="#ff8fa3" stroke-width="4" fill="none" stroke-linecap="round"/>`}`;
+
+  const tail = isCat
+    ? `<path d="M148,158 q30,-6 26,-34 q-3,-20 -16,-16" fill="none" stroke="${fur}" stroke-width="11" stroke-linecap="round"/>`
+    : `<path d="M150,150 q26,4 22,-16" fill="none" stroke="${dark}" stroke-width="9" stroke-linecap="round"/>`;
+
+  let pattern = '';
+  if(pet.pattern === 'spots') pattern = `<circle cx="86" cy="140" r="6" fill="${dark}" opacity=".4"/><circle cx="112" cy="150" r="5" fill="${dark}" opacity=".4"/><circle cx="118" cy="62" r="5" fill="${dark}" opacity=".3"/>`;
+  if(pet.pattern === 'stripes') pattern = `<path d="M74,132 q26,-10 52,0" stroke="${dark}" stroke-width="4" fill="none" opacity=".4"/><path d="M72,144 q28,-10 56,0" stroke="${dark}" stroke-width="4" fill="none" opacity=".4"/><path d="M78,40 q22,-12 44,0" stroke="${dark}" stroke-width="4" fill="none" opacity=".3"/>`;
+  if(pet.pattern === 'patch') pattern = `<ellipse cx="118" cy="86" rx="17" ry="20" fill="${dark}" opacity=".35"/>`;
+  if(pet.pattern === 'tuxedo') pattern = `<ellipse cx="100" cy="140" rx="26" ry="32" fill="#fff" opacity=".75"/>`;
+
+  const jerseyLayer = j ? `
+    <path d="M62,124 q38,-14 76,0 l7,52 q-45,14 -90,0 Z" fill="${j.c1}" stroke="${shade(j.c1,-28)}" stroke-width="2.5"/>
+    <rect x="88" y="146" width="24" height="26" rx="4" fill="${j.c2}" opacity=".92"/>
+    <text x="100" y="164" font-size="13" font-weight="800" text-anchor="middle"
+      fill="${j.c2==='#FFFFFF'?'#3b2f2f':j.c2}">${(j.team||j.name).split(' ').pop().slice(0,3).toUpperCase()}</text>` : '';
+
+  const capLayer = cap ? (cap.id === 'g:gradcap' ? `
+    <rect x="74" y="44" width="52" height="7" rx="3" fill="${cap.c1}"/>
+    <path d="M62,44 L100,30 L138,44 L100,58 Z" fill="${cap.c1}"/>
+    <path d="M136,45 v16" stroke="${cap.c2}" stroke-width="3"/><circle cx="136" cy="63" r="4" fill="${cap.c2}"/>` : `
+    <path d="M62,64 Q100,26 138,64 L138,69 Q100,50 62,69 Z" fill="${cap.c1}" stroke="${shade(cap.c1,-30)}" stroke-width="2"/>
+    <rect x="58" y="63" width="84" height="8" rx="4" fill="${cap.c2}"/>
+    <rect x="130" y="63" width="26" height="7" rx="3.5" fill="${cap.c1}"/>`) : '';
+
+  const accLayer = acc ? `<text x="152" y="74" font-size="22" text-anchor="middle">${acc.icon}</text>` : '';
+  const halo = dead ? `<ellipse cx="100" cy="28" rx="26" ry="7" fill="none" stroke="#ffd166" stroke-width="4" opacity=".85"/>` : '';
+  const heart = opts.heart ? `<text x="158" y="52" font-size="18">💗</text>` : '';
+
+  return `<svg viewBox="0 0 200 200" class="${dead?'memorial':''}" role="img" aria-label="${esc(pet.name)}">
+    ${roomArt(state.equipped.room)}
+    ${halo}
+    <ellipse cx="100" cy="186" rx="52" ry="8" fill="#00000018"/>
+    ${tail}
+    <ellipse cx="100" cy="152" rx="48" ry="42" fill="${fur}"/>
+    ${pattern}
+    ${jerseyLayer}
+    <ellipse cx="100" cy="172" rx="17" ry="13" fill="${light}"/>
+    ${ears}
+    <circle cx="100" cy="80" r="38" fill="${fur}"/>
+    ${muzzle}
+    ${eyes}
+    ${capLayer}${accLayer}${heart}
+    ${dead?`<text x="100" y="178" font-size="9" text-anchor="middle" fill="#5a4a45" font-weight="800">AT PEACE</text>`:''}
+  </svg>`;
+}
+
+/* ---------- shell ---------- */
+const NAV = [
+  {id:'home', ic:'🏠', label:'Home'},
+  {id:'study', ic:'📚', label:'Study'},
+  {id:'goals', ic:'🎯', label:'Goals'},
+  {id:'shop', ic:'🛍️', label:'Shop'},
+  {id:'pet', ic:'🐾', label:'Pet'}
+];
+function clearTimers(){
+  Object.values(timers).forEach(t=>{ clearInterval(t); clearTimeout(t); });
+  timers = {};
+}
+function render(){
+  clearTimers();
+  const nav = document.getElementById('nav'), view = document.getElementById('view');
+  const coins = document.getElementById('coins'), sub = document.getElementById('appsub');
+
+  if(!currentUser){
+    coins.style.display = 'none';
+    sub.textContent = 'Log in to start';
+    nav.innerHTML = '';
+    renderAuth(view);
+    return;
+  }
+  coins.style.display = '';
+  sub.textContent = `Signed in as ${currentUser}`;
+  coins.textContent = `🪙 ${state.coins}`;
+  checkVitals();
+  rollQuest();
+
+  if(!state.onboarded && !state.pet.name){ nav.innerHTML=''; view.innerHTML=''; renderOnboard(view); return; }
+  nav.innerHTML = NAV.map(n=>`<button data-tab="${n.id}" class="${ui.tab===n.id?'active':''}">
+    <span class="ic">${n.ic}</span><span>${n.label}</span></button>`).join('');
+  nav.querySelectorAll('button').forEach(b=>b.onclick=()=>{ ui.tab=b.dataset.tab; render(); view.scrollTop=0; });
+  if(!state.pet.alive){ renderDead(view); return; }
+  rollover();
+  if(ui.tab==='home') renderHome(view);
+  else if(ui.tab==='study') renderStudy(view);
+  else if(ui.tab==='goals') renderGoals(view);
+  else if(ui.tab==='shop') renderShop(view);
+  else renderPet(view);
+}
+
+/* ---------- auth ---------- */
+function renderAuth(view){
+  const mode = ui.authMode;
+  view.innerHTML = `<div class="authwrap">
+    <div class="logo">🐾</div>
+    <h1 class="authtitle">Study Buddy</h1>
+    <p class="authsub">Name what's beating you up at school.<br>Hatch a buddy that drags you through it.</p>
+    <div class="seg">
+      <button class="${mode==='login'?'on':''}" data-mode="login">Log in</button>
+      <button class="${mode==='signup'?'on':''}" data-mode="signup">Sign up</button>
+    </div>
+    <div class="card">
+      <div class="field">Username</div>
+      <input type="text" id="u" maxlength="16" autocomplete="username" placeholder="no spaces">
+      <div class="field">Password</div>
+      <input type="password" id="p" autocomplete="${mode==='login'?'current-password':'new-password'}" placeholder="at least 4 characters">
+      ${mode==='signup'?`<div class="field">Confirm password</div>
+        <input type="password" id="p2" autocomplete="new-password" placeholder="type it again">`:''}
+      <div class="err" id="err"></div>
+      <button class="btn" id="submit">${mode==='login'?'Log in':'Create account'}</button>
+      <hr>
+      <button class="btn ghost" id="guest">Play as guest</button>
+      <p class="muted" style="margin:10px 0 0;text-align:center">Accounts are stored in this browser only.</p>
+    </div>
+  </div>`;
+  view.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{ ui.authMode = b.dataset.mode; renderAuth(view); });
+  const err = view.querySelector('#err');
+  const submit = ()=>{
+    const u = view.querySelector('#u').value.trim();
+    const p = view.querySelector('#p').value;
+    err.textContent = '';
+    if(!/^[a-zA-Z0-9_.-]{2,16}$/.test(u)){ err.textContent = 'Username: 2–16 letters, numbers, _ . -'; return; }
+    if(p.length < 4){ err.textContent = 'Password needs 4+ characters'; return; }
+    loadAccounts();
+    if(mode === 'signup'){
+      const p2 = view.querySelector('#p2').value;
+      if(p !== p2){ err.textContent = "Passwords don't match"; return; }
+      if(accounts[u]){ err.textContent = 'That username is taken'; return; }
+      accounts[u] = {pass: hashPass(p), created: Date.now(), state: freshState()};
+      saveAccounts();
+      loginUser(u); save(); render();
+      toast(`Welcome, ${u} 🎉`);
+      beep(660,.1);
+    } else {
+      const acc = accounts[u];
+      if(!acc){ err.textContent = 'No account with that username'; return; }
+      if(acc.pass !== hashPass(p)){ err.textContent = 'Wrong password'; return; }
+      loginUser(u); render();
+      toast(`Welcome back, ${u} 👋`);
+      beep(660,.1);
+    }
+  };
+  view.querySelector('#submit').onclick = submit;
+  view.querySelector('#p').onkeydown = e=>{ if(e.key === 'Enter') submit(); };
+  view.querySelector('#guest').onclick = ()=>{
+    loadAccounts();
+    const u = guestName();
+    accounts[u] = {pass: null, guest:true, created: Date.now(), state: freshState()};
+    saveAccounts(); loginUser(u); save(); render();
+  };
+}
+
+/* ---------- onboarding ---------- */
+let draft = { step:0, type:null, name:'', fur:FUR_COLORS[0], pattern:'plain',
+  subjects:[], topics:[], activeSubject:null };
+
+function topicsFor(subj){ return draft.topics.filter(t=>t.startsWith(subj+'|')); }
+function topicOf(t){ return t.split('|')[1]; }
+
+function renderOnboard(view){
+  const s = draft;
+  if(s.step === 5){ view.innerHTML = onboardNameHTML(); wireOnboardName(view); return; }
+
+  if(s.step === 0){
+    view.innerHTML = `<div class="card">
+      <h1 style="font-size:22px;margin:0 0 8px">Hey ${esc(currentUser)} 👋</h1>
+      <p>First we name what you're <strong>actually</strong> struggling with. Not the vague stuff — the specific stuff.
+      Then you hatch a buddy who sits with you through it.</p>
+      <p class="muted">Careful: a full week with no care and no Safe Streak Shield and your pet dies.</p>
+      <button class="btn" id="go">Name my struggles</button></div>`;
+    view.querySelector('#go').onclick = ()=>{ s.step=1; render(); };
+    return;
+  }
+
+  if(s.step === 1){
+    view.innerHTML = `<div class="card">
+      <h2>Which classes are kicking your butt? <span class="reqdot">*required</span></h2>
+      <p>Pick at least one. Next you'll say exactly what part is hard.</p>
+      <div class="chips">${SUBJECTS.map(x=>
+        `<button class="chip ${s.subjects.includes(x)?'on':''}" data-s="${x}">${SUBJECT_ICON[x]} ${esc(x)}</button>`).join('')}</div>
+      <button class="btn" id="next" ${s.subjects.length?'':'disabled'}>
+        ${s.subjects.length? 'Next: what exactly is hard' : 'Pick at least one subject'}</button></div>`;
+    view.querySelectorAll('[data-s]').forEach(c=>c.onclick=()=>{
+      const x = c.dataset.s;
+      s.subjects = s.subjects.includes(x) ? s.subjects.filter(v=>v!==x) : [...s.subjects, x];
+      if(!s.subjects.includes(s.activeSubject)) s.activeSubject = s.subjects[0] || null;
+      renderOnboard(view);
+    });
+    view.querySelector('#next').onclick = ()=>{
+      s.activeSubject = s.subjects.find(x=>!topicsFor(x).length) || s.subjects[0];
+      s.step = 2; renderOnboard(view);
+    };
+    return;
+  }
+
+  if(s.step === 2){
+    const subj = s.activeSubject || s.subjects[0];
+    s.activeSubject = subj;
+    const picked = topicsFor(subj).length;
+    const done = s.subjects.every(x=>topicsFor(x).length);
+    view.innerHTML = `<div class="card">
+      <p class="badge">${SUBJECT_ICON[subj]} ${esc(subj)}</p>
+      <h2 style="margin-top:9px">What are you struggling with in ${esc(subj)}? <span class="reqdot">*</span></h2>
+      <p>Pick at least one. Be honest — this is what your buddy will help with.</p>
+      <div class="chips">${TOPICS[subj].map(t=>{
+        const k = subj+'|'+t;
+        return `<button class="chip small ${s.topics.includes(k)?'on':''}" data-t="${esc(t)}">${esc(t)}</button>`;
+      }).join('')}</div>
+      <input type="text" id="custom" maxlength="40" placeholder="Something else, in your own words">
+      <button class="btn ghost small" id="addcustom" style="width:100%;margin-bottom:10px">+ Add that</button>
+      <div class="muted" style="margin-bottom:10px">${picked?`Selected: ${topicsFor(subj).map(t=>esc(topicOf(t))).join(', ')}`:'Nothing picked yet'}</div>
+      <div class="row">
+        <button class="btn ghost" id="back">Back</button>
+        <button class="btn" id="next" ${picked?'':'disabled'} disabled>${done?'Next step':'Next subject'}</button>
+      </div></div>`;
+    const nextBtn = view.querySelector('#next');
+    nextBtn.disabled = !picked;
+    nextBtn.textContent = picked ? (done ? 'Next step' : 'Next subject') : 'Pick one first';
+
+    view.querySelectorAll('[data-t]').forEach(c=>c.onclick=()=>{
+      const k = subj+'|'+c.dataset.t;
+      s.topics = s.topics.includes(k) ? s.topics.filter(v=>v!==k) : [...s.topics, k];
+      renderOnboard(view);
+    });
+    view.querySelector('#addcustom').onclick = ()=>{
+      const v = view.querySelector('#custom').value.trim();
+      if(!v) return toast('Type something first');
+      const k = subj+'|'+v;
+      if(!s.topics.includes(k)) s.topics.push(k);
+      renderOnboard(view);
+    };
+    view.querySelector('#custom').onkeydown = e=>{ if(e.key === 'Enter'){ e.preventDefault(); view.querySelector('#addcustom').click(); } };
+    view.querySelector('#back').onclick = ()=>{ s.step = 1; render(); };
+    nextBtn.onclick = ()=>{
+      const iSub = s.subjects.indexOf(subj);
+      const next = s.subjects.slice(iSub+1).find(x=>!topicsFor(x).length);
+      if(next){ s.activeSubject = next; renderOnboard(view); }
+      else { s.step = 3; render(); }
+    };
+    return;
+  }
+
+  if(s.step === 3){
+    view.innerHTML = `<div class="card">
+      <h2>Here's what you said is hard</h2>
+      <p>Your buddy will push these. You can change them anytime.</p>
+      ${s.subjects.map(sj=>`
+        <h3>${SUBJECT_ICON[sj]} ${esc(sj)}</h3>
+        ${topicsFor(sj).map(t=>`<div class="struggle">
+          <span class="grow">${esc(topicOf(t))}</span>
+          <button class="tick" data-rm="${esc(t)}">✕</button></div>`).join('')}
+      `).join('')}
+      <div class="row">
+        <button class="btn ghost" id="edit">Edit</button>
+        <button class="btn" id="ok">Looks right</button>
+      </div></div>`;
+    view.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{
+      draft.topics = draft.topics.filter(t=>t!==b.dataset.rm);
+      const sj = b.dataset.rm.split('|')[0];
+      if(!topicsFor(sj).length) draft.subjects = draft.subjects.filter(x=>x!==sj);
+      if(!draft.subjects.length){ draft.step = 1; render(); return; }
+      renderOnboard(view);
+    });
+    view.querySelector('#edit').onclick = ()=>{ draft.step = 1; render(); };
+    view.querySelector('#ok').onclick = ()=>{ draft.step = 4; render(); };
+    return;
+  }
+
+  if(s.step === 4){
+    view.innerHTML = `<div class="card"><h2>Pick your buddy</h2>
+      <p>Cat or dog. That's the whole menu.</p>
+      <div class="row">
+        <button class="btn ${s.type==='cat'?'':'ghost'}" data-p="cat">🐱 Cat</button>
+        <button class="btn ${s.type==='dog'?'':'ghost'}" data-p="dog">🐶 Dog</button>
+      </div></div>`;
+    view.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{ s.type=b.dataset.p; s.step=5; render(); });
+    return;
+  }
+}
+function onboardNameHTML(){
+  const s = draft;
+  return `<div class="card"><h2>Name & style your ${s.type}</h2>
+    <div class="petstage">${petSVG({type:s.type, name:'preview', fur:s.fur, pattern:s.pattern, alive:true})}</div>
+    <input type="text" id="nm" maxlength="14" placeholder="${s.type==='cat'?'e.g. Pixel':'e.g. Biscuit'}" value="${esc(s.name)}">
+    <div class="chips">${FUR_COLORS.map(c=>`<button class="chip swatch" style="background:${c};${s.fur===c?'outline:3px solid #f2668b':''}" data-c="${c}"></button>`).join('')}</div>
+    <div class="chips">${PATTERNS.map(([id,l])=>`<button class="chip small ${s.pattern===id?'on':''}" data-pt="${id}">${l}</button>`).join('')}</div>
+    <button class="btn" id="finish">Start studying together</button></div>`;
+}
+function wireOnboardName(view){
+  const nm = view.querySelector('#nm');
+  nm.oninput = ()=> draft.name = nm.value;
+  view.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ draft.fur=b.dataset.c; renderOnboard(view); });
+  view.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{ draft.pattern=b.dataset.pt; renderOnboard(view); });
+  view.querySelector('#finish').onclick = ()=>{
+    if(!draft.topics.length) return toast('Pick at least one struggle first');
+    const name = (nm.value.trim() || (draft.type==='cat'?'Pixel':'Biscuit')).slice(0,14);
+    state.onboarded = true;
+    state.pet = {type:draft.type||'cat', name, fur:draft.fur, pattern:draft.pattern,
+      alive:true, bornOn:Date.now(), diedOn:null};
+    state.subjects = draft.subjects.length ? draft.subjects : ['Math'];
+    state.topics = draft.topics;
+    state.lastCare = Date.now(); state.lastDay = todayKey(); state.streak = 1;
+    state.pantry = {'f:kibble':3,'f:carrot':2};
+    state.goals = [{id:'g'+Date.now(), title:`Work on ${topicOf(draft.topics[0])} for 15 minutes`,
+      subject: draft.topics[0].split('|')[0], done:false, reward:25}];
+    rollQuest(true); save(); checkAch(); ui.tab='home'; render();
+    toast(`${name} hatched. Time to fight ${topicOf(draft.topics[0])} 👊`);
+    beep(660,.12);
+  };
+}
+
+/* ---------- dead ---------- */
+function renderDead(view){
+  view.innerHTML = `<div class="card center">
+    <div class="petstage">${petSVG(state.pet)}</div>
+    <h1 style="font-size:20px;margin:0 0 6px">${esc(state.pet.name)} has passed away</h1>
+    <p class="muted">A full week went by with no care and no shield. Best streak: ${state.best} days.</p>
+    <hr>
+    <h2>Vet visit — 🪙 350</h2>
+    <p class="muted">Revive ${esc(state.pet.name)} with its name, style and wardrobe intact. Streak resets.</p>
+    <button class="btn mint" id="revive" ${state.coins>=350?'':'disabled'}>Revive ${esc(state.pet.name)}</button>
+    <hr>
+    <h2>Or hatch a new buddy</h2>
+    <div class="row">
+      <button class="btn ghost" id="cat">🐱 Cat</button>
+      <button class="btn ghost" id="dog">🐶 Dog</button>
+    </div>
+    <input type="text" id="nm" maxlength="14" placeholder="New pet's name" style="margin-top:10px">
+    <button class="btn" id="adopt">Adopt</button></div>`;
+  view.querySelector('#revive').onclick = ()=>{
+    state.coins -= 350; state.pet.alive = true; state.pet.diedOn = null;
+    state.lastCare = Date.now(); state.streak = 1; state.tasksToday = {};
+    save(); render(); toast(`${state.pet.name} is back 💚`); beep(700,.12);
+  };
+  view.querySelector('#cat').onclick = ()=>{ draft.type='cat'; draft.step=5; render(); };
+  view.querySelector('#dog').onclick = ()=>{ draft.type='dog'; draft.step=5; render(); };
+  view.querySelector('#adopt').onclick = ()=>{
+    const nm = view.querySelector('#nm').value.trim() || 'Mochi';
+    state.pet = {type:draft.type||'cat', name:nm.slice(0,14), fur:draft.fur,
+      pattern:draft.pattern, alive:true, bornOn:Date.now(), diedOn:null};
+    state.lastCare = Date.now(); state.lastDay = todayKey(); state.streak = 1; state.tasksToday = {};
+    save(); render(); toast(`${nm} is home 🏠`);
+  };
+}
+
+/* ---------- home ---------- */
+const CARE = [
+  {id:'feed', e:'🍖', label:'Feed'}, {id:'play', e:'🎾', label:'Play'},
+  {id:'groom', e:'🪮', label:'Brush'}, {id:'study', e:'⏱️', label:'Study 15'}
+];
+const CHEER = [
+  '{name} believes in you. One page at a time.',
+  'You showed up. That is the whole trick.',
+  'Stuck? Say it out loud. {name} is listening.',
+  'Ten minutes beats zero minutes, every time.',
+  'Mistakes are just data. Keep going.',
+  'You are allowed to do this slowly.',
+  'Progress is quiet. So is {name}, watching you work.',
+  'Water. Shoulders down. One more problem.',
+  'Half effort today still counts as today.'
+];
+function renderHome(view){
+  const p = state.pet, mood = state.happiness < 35 || state.hunger < 30;
+  const doneCount = CARE.filter(c=>state.tasksToday[c.id]).length;
+  const cheer = CHEER[Math.floor(Math.random()*CHEER.length)].replace('{name}', p.name);
+  const shield = state.shieldUntil > Date.now();
+  const q = state.quest;
+  const struggles = state.topics;
+  const focus = struggles[0] ? topicOf(struggles[0]) : null;
+  const focusSubj = struggles[0] ? struggles[0].split('|')[0] : null;
+
+  view.innerHTML = `
+    <div class="bubble">💬 <strong>${esc(p.name)}:</strong> ${esc(cheer)}</div>
+    <div class="petstage">${petSVG(p,{sad:mood, heart:!mood})}</div>
+    <div class="card">
+      <div class="badge" style="margin-bottom:8px">🔥 ${state.streak}-day streak${shield?' · 🛡️ shielded':''}</div>
+      <div class="muted" style="margin-bottom:6px">Level ${state.level} · ${state.xp}/${xpNeed()} XP</div>
+      <div class="xpbar"><div class="fill" style="width:${Math.round(state.xp/xpNeed()*100)}%"></div></div>
+      <div class="bars">${bar('Fullness',state.hunger,'#ffd166')}${bar('Happiness',state.happiness,'#ff8fa3')}</div>
+      <h2>Daily care (${doneCount}/4)</h2>
+      <div class="tasks">${CARE.map(c=>`<button class="task ${state.tasksToday[c.id]?'done':''}" data-care="${c.id}">
+        <span class="e">${c.e}</span><span>${c.label}${state.tasksToday[c.id]?' ✓':''}</span></button>`).join('')}</div>
+      <p class="muted" style="margin-top:9px">Finish all four for +25 coins.</p>
+    </div>
+
+    <div class="card">
+      <h2>What you're fighting</h2>
+      ${struggles.length ? struggles.map(t=>{
+        const sj = t.split('|')[0];
+        return `<div class="struggle">
+          <span style="font-size:17px">${SUBJECT_ICON[sj]||'📌'}</span>
+          <span class="grow">${esc(topicOf(t))}<div class="sbj">${esc(sj)}</div></span>
+          <button class="btn small ghost" data-practice="${esc(t)}">Practice</button>
+        </div>`;
+      }).join('') : '<p class="muted">Nothing listed yet — add one below.</p>'}
+      <input type="text" id="newstruggle" maxlength="40" placeholder="Add something you're struggling with">
+      <div class="row">
+        <select id="newsubj">${SUBJECTS.map(x=>`<option ${focusSubj===x?'selected':''}>${x}</option>`).join('')}</select>
+        <button class="btn ghost small" id="adds" style="flex:0 0 auto;padding:12px 16px">Add</button>
+      </div>
+    </div>
+
+    ${q && !q.claimed ? `<div class="card">
+      <h2>Daily quest ${q.prog>=q.target?'✅':''}</h2>
+      <p>${esc(q.txt)} — ${q.prog}/${q.target}</p>
+      <div class="bar"><span></span><div class="track"><div class="fill" style="width:${Math.round(q.prog/q.target*100)}%;background:var(--lav)"></div></div></div>
+      <button class="btn lav" id="qclaim" ${q.prog>=q.target?'':'disabled'} style="margin-top:9px">Claim 40 coins</button>
+    </div>`:''}
+
+    <div class="card">
+      <h2>Spin for coins</h2>
+      <div class="wheelwrap"><div class="wheelpin">▼</div><div class="wheel" id="wheel"></div></div>
+      <button class="btn yellow" id="spin" ${state.spinDay===todayKey()?'disabled':''}>
+        ${state.spinDay===todayKey()?'Come back tomorrow':'Spin (1x daily)'}</button>
+    </div>
+
+    <div class="card">
+      <h2>Today's nudge</h2>
+      <p>${focus?`Focus block idea: 15 minutes on <strong>${esc(focus)}</strong>. Timer is in Study.`:'Add a struggle above so tips get specific.'}</p>
+      <button class="btn mint" id="toStudy">Open study tools</button>
+    </div>`;
+
+  view.querySelectorAll('[data-care]').forEach(b=>b.onclick=()=>doCare(b.dataset.care));
+  view.querySelectorAll('[data-practice]').forEach(b=>b.onclick=()=>{
+    const [sj] = b.dataset.practice.split('|');
+    ui.cardSubject = sj; ui.studyTab = 'quiz'; ui.quizIdx = null; ui.quizShown = false;
+    ui.tab = 'study'; render();
+  });
+  view.querySelector('#adds').onclick = ()=>{
+    const v = view.querySelector('#newstruggle').value.trim();
+    if(!v) return toast('Type what is hard');
+    const k = view.querySelector('#newsubj').value + '|' + v;
+    if(!state.topics.includes(k)) state.topics.push(k);
+    if(!state.subjects.includes(view.querySelector('#newsubj').value)) state.subjects.push(view.querySelector('#newsubj').value);
+    save(); checkAch(); render(); toast('Added to your struggles');
+  };
+  view.querySelector('#toStudy').onclick = ()=>{ ui.tab='study'; render(); };
+  if(view.querySelector('#qclaim')) view.querySelector('#qclaim').onclick = ()=>{
+    state.quest.claimed = true; state.coins += 40; addXP(15); toast('Quest claimed +40 🪙'); save(); render();
+  };
+  view.querySelector('#spin').onclick = spinWheel;
+}
+function bar(l,v,c){
+  return `<div class="bar"><span>${l}</span><div class="track"><div class="fill" style="width:${clamp(v,0,100)}%;background:${c}"></div></div></div>`;
+}
+function doCare(id){
+  if(state.tasksToday[id]){ toast('Already done today'); return; }
+  if(id === 'feed'){
+    const owned = Object.keys(state.pantry).filter(k=>state.pantry[k]>0);
+    if(!owned.length){ toast('Pantry empty — buy food in the shop 🛍️'); return; }
+    const pick = owned[0], f = FOODS.find(x=>x.id===pick);
+    state.pantry[pick]--; if(state.pantry[pick] <= 0) delete state.pantry[pick];
+    state.hunger = clamp(state.hunger+f.hunger,0,100);
+    state.happiness = clamp(state.happiness+f.happy,0,100);
+    toast(`${state.pet.name} loved the ${f.name} ${f.icon}`);
+  }
+  if(id === 'play'){ state.happiness = clamp(state.happiness+16,0,100); state.hunger = clamp(state.hunger-4,0,100); }
+  if(id === 'groom'){ state.happiness = clamp(state.happiness+11,0,100); }
+  if(id === 'study'){ state.happiness = clamp(state.happiness+8,0,100); state.coins += 10; addStudy(5); }
+  state.tasksToday[id] = true; state.coins += 8;
+  touchCare(); addXP(12); questProg('q:tasks'); checkDayBonus(); beep(700,.06); save(); render();
+}
+const SPIN_PRIZES = [
+  {label:'5 coins', type:'coins', v:5}, {label:'10 coins', type:'coins', v:10},
+  {label:'25 coins', type:'coins', v:25}, {label:'3 XP', type:'xp', v:15},
+  {label:'A treat', type:'food'}, {label:'40 coins', type:'coins', v:40}
+];
+function spinWheel(){
+  if(state.spinDay === todayKey()) return;
+  const i = Math.floor(Math.random()*SPIN_PRIZES.length);
+  const wheel = document.getElementById('wheel');
+  wheel.style.transform = `rotate(${360*5 + i*60 + 30}deg)`;
+  state.spinDay = todayKey(); save();
+  const p = SPIN_PRIZES[i];
+  timers.spin = setTimeout(()=>{
+    if(p.type === 'coins'){ state.coins += p.v; toast(`🪙 +${p.v} coins`); beep(880,.1); }
+    if(p.type === 'xp'){ addXP(p.v); toast(`✨ +${p.v} XP`); }
+    if(p.type === 'food'){
+      const f = FOODS[Math.floor(Math.random()*FOODS.length)];
+      state.pantry[f.id] = (state.pantry[f.id]||0)+1; toast(`${f.icon} ${f.name} added`);
+    }
+    save(); render();
+  }, 1750);
+}
+function addStudy(min){
+  const k = todayKey();
+  state.studyLog[k] = (state.studyLog[k]||0) + min;
+  save();
+}
+
+/* ---------- study ---------- */
+const COACH = [
+  "I'll sit right here. Start with the easiest one.",
+  "You can do 15 minutes. That's it. Then a break.",
+  'Read it out loud to me — I am a great listener.',
+  'Half-done homework still beats a blank page.',
+  'If your brain fogged up, drink water and try one more.',
+  "Name the thing that's confusing. Naming it shrinks it.",
+  "You don't have to be fast. You have to keep going.",
+  'Circle the part you hate, then do only that first.'
+];
+const STEP_TEMPLATES = [
+  'Clear the desk — only this homework out',
+  'Read the directions twice, out loud',
+  'Do the easiest 3 items first for momentum',
+  'Highlight anything confusing and skip it for now',
+  'Tackle the hardest part in one 15-minute block',
+  'Check your work against the directions',
+  'Circle what to ask your teacher about',
+  'Put it in your bag so it is done-done'
+];
+const BANK = {
+  Math:[['7 × 8','56'],['12 × 12','144'],['3/4 + 1/4','1'],['Area of 5×6 rectangle','30'],
+    ['15% of 200','30'],['2³','8'],['Solve 3x = 21','x = 7'],['Perimeter of 4×4 square','16'],
+    ['½ as a decimal','0.5'],['9²','81'],['-4 + 9','5'],['1/2 of 18','9']],
+  Science:[['Powerhouse of the cell','Mitochondria'],['H₂O','Water'],['Force = mass × ?','Acceleration'],
+    ['Planet nearest the sun','Mercury'],['Gas plants breathe in','Carbon dioxide'],
+    ['Organ that pumps blood','Heart'],['Unit of force','Newton'],['Process plants use to make food','Photosynthesis'],
+    ['Three states of matter','Solid, liquid, gas'],['Largest planet','Jupiter']],
+  ELA:[['A comparison using "like"','Simile'],['Who wrote Romeo and Juliet','Shakespeare'],
+    ['Noun for a person, place, thing, or ?','Idea'],['A paragraph should have one main ?','Idea'],
+    ['Synonym for "brave"','Courageous'],['Antonym for "scarce"','Abundant'],
+    ['The protagonist is the ? character','Main'],['A group of lines in a poem','Stanza'],
+    ['Type of sentence that asks','Interrogative'],['"Their/There" — possession','Their']],
+  'Social Studies':[['Capital of the US','Washington, DC'],['Document starting "We the People"','Constitution'],
+    ['Largest ocean','Pacific'],['Branch that makes laws','Legislative'],['Continent with the Sahara','Africa'],
+    ['Number of US states','50'],['Branch with the Supreme Court','Judicial'],
+    ["Canada's capital",'Ottawa'],['Type of map showing elevation','Topographic']]
+};
+
+function renderStudy(view){
+  const tabs = [['homework','📝 Homework'],['focus','⏱️ Focus'],['cards','🃏 Flashcards'],
+    ['quiz','🧠 Quiz'],['breathe','🫧 Breathe'],['notes','📓 Notes']];
+  view.innerHTML = `<div class="tabs">${tabs.map(([id,l])=>
+    `<button class="chip small ${ui.studyTab===id?'on':''}" data-st="${id}">${l}</button>`).join('')}</div>
+    <div id="studybody"></div>`;
+  view.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{ ui.studyTab=b.dataset.st; render(); });
+  const body = view.querySelector('#studybody');
+  if(ui.studyTab==='homework') renderHomework(body);
+  else if(ui.studyTab==='focus') renderFocus(body);
+  else if(ui.studyTab==='cards') renderCards(body);
+  else if(ui.studyTab==='quiz') renderQuiz(body);
+  else if(ui.studyTab==='breathe') renderBreathe(body);
+  else renderNotes(body);
+}
+
+function renderHomework(body){
+  const subjOptions = state.subjects.length ? state.subjects : SUBJECTS;
+  body.innerHTML = `
+    <div class="card"><h2>Upload tonight's homework</h2>
+      <p>Attach a photo or file, or just name it. ${esc(state.pet.name)} will hype you through it.</p>
+      <input type="file" id="file" accept="image/*,application/pdf,.txt,.doc,.docx" style="display:none">
+      <button class="btn ghost" id="pick">📸 Choose a file</button>
+      <div id="fname" class="muted" style="margin:8px 0 0">No file chosen</div>
+      <input type="text" id="hwt" maxlength="60" placeholder="What is it? e.g. Ch. 4 questions 1-10" style="margin-top:10px">
+      <select id="hwsub">${subjOptions.map(s=>`<option>${esc(s)}</option>`).join('')}</select>
+      <select id="hwtop">${(state.topics.length?state.topics.map(topicOf):['—']).map(t=>`<option>${esc(t)}</option>`).join('')}</select>
+      <button class="btn" id="addh">Add homework</button>
+    </div>
+    ${state.homework.length?`<div class="card"><h2>On your plate</h2>${state.homework.map(hwCard).join('')}</div>`:
+      '<div class="card"><p class="muted">Nothing uploaded yet.</p></div>'}`;
+  let ghost = null;
+  const file = body.querySelector('#file');
+  body.querySelector('#pick').onclick = ()=> file.click();
+  file.onchange = ()=>{
+    const f = file.files[0]; if(!f) return;
+    body.querySelector('#fname').textContent = `📎 ${f.name}`;
+    if(f.type.startsWith('image/')){
+      const r = new FileReader(); r.onload = ()=> ghost = r.result; r.readAsDataURL(f);
+    }
+  };
+  body.querySelector('#addh').onclick = ()=>{
+    const title = body.querySelector('#hwt').value.trim() || 'Homework';
+    const subj = body.querySelector('#hwsub').value;
+    const steps = shuffle(STEP_TEMPLATES).slice(0,5);
+    state.homework.unshift({id:'h'+Date.now(), title, subject:subj, thumb:ghost, steps,
+      done:steps.map(()=>false), coach:0, at:Date.now()});
+    state.hwCount++; touchCare(); addXP(10); save(); render(); toast(`${state.pet.name} is on it 💪`);
+  };
+  body.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>{
+    const [id,i] = b.dataset.step.split('|');
+    const hw = state.homework.find(h=>h.id===id); if(!hw) return;
+    hw.done[i] = !hw.done[i];
+    if(hw.done[i]){ state.coins += 5; state.happiness = clamp(state.happiness+3,0,100); touchCare(); addXP(4); }
+    save(); render();
+  });
+  body.querySelectorAll('[data-coach]').forEach(b=>b.onclick=()=>{
+    const hw = state.homework.find(h=>h.id===b.dataset.coach); if(!hw) return;
+    hw.coach = (hw.coach+1) % COACH.length;
+    state.happiness = clamp(state.happiness+4,0,100); save(); render();
+  });
+  body.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+    state.homework = state.homework.filter(h=>h.id!==b.dataset.del); save(); render();
+  });
+}
+function hwCard(hw){
+  const n = hw.done.filter(Boolean).length, pct = Math.round(n/hw.steps.length*100);
+  return `<div style="border:1.5px solid var(--line);border-radius:16px;padding:11px;margin-bottom:11px">
+    <div style="display:flex;gap:9px;align-items:center">
+      ${hw.thumb?`<img src="${hw.thumb}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:10px">`:''}
+      <div style="flex:1"><div style="font-size:13.5px;font-weight:800">${esc(hw.title)}</div>
+      <div class="muted">${SUBJECT_ICON[hw.subject]} ${esc(hw.subject)} · ${pct}% of steps done</div></div>
+      <button class="tick" data-del="${hw.id}">✕</button></div>
+    <div class="bubble" style="margin:9px 0">💬 ${esc(COACH[hw.coach])}</div>
+    <button class="btn ghost small" data-coach="${hw.id}" style="width:100%;margin-bottom:7px">Cheer me on</button>
+    ${hw.steps.map((s,i)=>`<div class="step ${hw.done[i]?'done':''}">
+      <button class="tick" data-step="${hw.id}|${i}">${hw.done[i]?'✓':''}</button>
+      <span class="lbl">${esc(s)}</span></div>`).join('')}</div>`;
+}
+
+function renderFocus(body){
+  body.innerHTML = `<div class="card"><h2>Focus timer</h2>
+    <div class="timer" id="clock">15:00</div>
+    <div class="row">
+      <button class="btn ghost small" id="t5">5</button>
+      <button class="btn ghost small" id="t15">15</button>
+      <button class="btn ghost small" id="t25">25</button>
+      <button class="btn ghost small" id="t45">45</button>
+    </div>
+    <button class="btn mint" id="start" style="margin-top:9px">Start</button>
+    <p class="muted" style="margin-top:9px">Each finished block = +20 coins, +happiness, logged minutes.</p></div>
+    <div class="card"><h2>Study time</h2>
+      <div class="muted">Today: ${state.studyLog[todayKey()]||0} min</div>
+      <div class="trend">${last7().map(d=>{
+        const m = state.studyLog[new Date(d).toDateString()]||0;
+        return `<div style="height:${clamp(m/60*70,4,70)}px"></div>`;
+      }).join('')}</div>
+      <p class="muted">Last 7 days</p></div>`;
+  let secs = 900;
+  const clock = body.querySelector('#clock');
+  const paint = ()=> clock.textContent = `${String(Math.floor(secs/60)).padStart(2,'0')}:${String(secs%60).padStart(2,'0')}`;
+  const set = s=>{ clearInterval(timers.t); timers.t=null; secs=s; paint(); };
+  body.querySelector('#t5').onclick = ()=>set(300);
+  body.querySelector('#t15').onclick = ()=>set(900);
+  body.querySelector('#t25').onclick = ()=>set(1500);
+  body.querySelector('#t45').onclick = ()=>set(2700);
+  const startBtn = body.querySelector('#start');
+  startBtn.onclick = ()=>{
+    if(timers.t){ clearInterval(timers.t); timers.t=null; startBtn.textContent='Start'; return; }
+    startBtn.textContent = 'Pause';
+    timers.t = setInterval(()=>{
+      secs--; paint();
+      if(secs<=0){
+        clearInterval(timers.t); timers.t=null;
+        state.coins += 20; state.happiness = clamp(state.happiness+12,0,100);
+        state.hunger = clamp(state.hunger-3,0,100);
+        addStudy(10); touchCare(); addXP(20); questProg('q:focus');
+        save(); render(); toast('Block done! +20 coins 🌟'); beep(784,.12);
+      }
+    },1000);
+  };
+}
+
+function renderCards(body){
+  const list = state.flash;
+  const due = list.filter(c=>c.box < 4);
+  const card = due[0];
+  body.innerHTML = `<div class="card">
+    <h2>Flashcards (${state.cardsMastered} mastered)</h2>
+    <div class="chips">${SUBJECTS.map(s=>`<button class="chip small ${ui.cardSubject===s?'on':''}" data-cs="${s}">${SUBJECT_ICON[s]} ${esc(s)}</button>`).join('')}</div>
+    <input type="text" id="cf" maxlength="60" placeholder="Front (question)">
+    <input type="text" id="cb" maxlength="60" placeholder="Back (answer)">
+    <button class="btn ghost" id="addc">Add card</button>
+  </div>
+  ${card ? `<div class="card">
+    <p class="muted">${esc(card.subject)} · box ${card.box+1}/4</p>
+    <div class="flash" id="flip">
+      <div class="q">${esc(card.front)}</div>
+      ${ui.flashFlip?`<div class="a">${esc(card.back)}</div>`:'<div class="muted">tap to reveal</div>'}
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost" id="again">Missed</button>
+      <button class="btn mint" id="got">Got it</button>
+    </div>
+  </div>` : `<div class="card"><p class="muted">${list.length?'All cards mastered. Add more.':'No cards yet.'}</p></div>`}`;
+  body.querySelectorAll('[data-cs]').forEach(b=>b.onclick=()=>{ ui.cardSubject=b.dataset.cs; render(); });
+  body.querySelector('#addc').onclick = ()=>{
+    const f = body.querySelector('#cf').value.trim(), b = body.querySelector('#cb').value.trim();
+    if(!f || !b) return toast('Need both sides');
+    state.flash.push({id:'c'+Date.now(), subject:ui.cardSubject, front:f, back:b, box:0});
+    save(); render(); toast('Card added 🃏');
+  };
+  if(!card) return;
+  body.querySelector('#flip').onclick = ()=>{ ui.flashFlip = !ui.flashFlip; render(); };
+  body.querySelector('#got').onclick = ()=>{
+    card.box = Math.min(4, card.box+1);
+    if(card.box >= 4){ state.cardsMastered++; state.coins += 10; toast('Mastered! +10 🪙'); }
+    state.happiness = clamp(state.happiness+2,0,100);
+    addXP(3); questProg('q:cards'); ui.flashFlip = false; save(); render();
+  };
+  body.querySelector('#again').onclick = ()=>{
+    card.box = 0; state.flash.push(state.flash.shift());
+    addXP(1); questProg('q:cards'); ui.flashFlip = false; save(); render();
+  };
+}
+
+function renderQuiz(body){
+  const bank = BANK[ui.cardSubject] || BANK.Math;
+  if(ui.quizIdx === null) ui.quizIdx = Math.floor(Math.random()*bank.length);
+  const q = bank[ui.quizIdx % bank.length];
+  body.innerHTML = `<div class="card">
+    <h2>Quick quiz</h2>
+    <div class="chips">${SUBJECTS.map(s=>`<button class="chip small ${ui.cardSubject===s?'on':''}" data-qs="${s}">${SUBJECT_ICON[s]} ${esc(s)}</button>`).join('')}</div>
+    <div class="flash"><div class="q">${esc(q[0])}</div>
+      ${ui.quizShown?`<div class="a">${esc(q[1])}</div>`:'<div class="muted">tap to reveal the answer</div>'}</div>
+    <div class="row" style="margin-top:10px">
+      <button class="btn ghost" id="miss">Missed</button>
+      <button class="btn mint" id="right">Correct</button>
+    </div>
+    <p class="muted" style="margin-top:9px">Right answers = +6 coins. Total: ${state.quizRight}</p>
+    <button class="btn ghost" id="hint">💡 Ask ${esc(state.pet.name)} for a hint</button>
+    <div class="bubble" style="margin-top:9px">💬 ${esc(hintFor(q))}</div></div>`;
+  body.querySelectorAll('[data-qs]').forEach(b=>b.onclick=()=>{
+    ui.cardSubject = b.dataset.qs; ui.quizIdx = null; ui.quizShown = false; render();
+  });
+  body.querySelector('.flash').onclick = ()=>{ ui.quizShown = true; render(); };
+  body.querySelector('#right').onclick = ()=>{
+    state.coins += 6; state.quizRight++; addXP(4); questProg('q:quiz');
+    state.happiness = clamp(state.happiness+3,0,100); ui.quizShown = false;
+    ui.quizIdx = Math.floor(Math.random()*bank.length); toast('Correct +6 🪙'); save(); render();
+  };
+  body.querySelector('#miss').onclick = ()=>{ ui.quizShown = true; toast('No worries — now you know'); render(); };
+  body.querySelector('#hint').onclick = ()=>{ state.happiness = clamp(state.happiness+1,0,100); render(); };
+}
+function hintFor(q){
+  const a = q[1];
+  const hints = [
+    `Starts with "${a[0]}"... that's all you get.`,
+    `${a.length} characters long — bite-sized.`,
+    `It sounds a bit like "${a.slice(0,3)}..."`,
+    'Say the question out loud and the shape of it usually shows up.',
+    "You've seen this one. Trust the first thing that pops in."
+  ];
+  return hints[Math.floor(Math.random()*hints.length)];
+}
+
+function renderBreathe(body){
+  body.innerHTML = `<div class="card center"><h2>Box breathing</h2>
+    <p>Four in, four hold, four out, four hold. Four rounds and your brain stops screaming.</p>
+    <div class="big" id="bstage">🫧</div>
+    <div class="timer" id="bclock">Ready</div>
+    <button class="btn lav" id="bstart">Start breathing</button></div>`;
+  let round = 0, phase = 0, left = 4;
+  const phases = ['Breathe in','Hold','Breathe out','Hold'];
+  const icons = ['🌬️','✋','😮‍💨','✋'];
+  const stage = body.querySelector('#bstage'), clock = body.querySelector('#bclock');
+  body.querySelector('#bstart').onclick = ()=>{
+    if(timers.b) return;
+    timers.b = setInterval(()=>{
+      if(phase === 0 && left === 4) round++;
+      clock.textContent = `${phases[phase]} ${left}`;
+      stage.textContent = icons[phase];
+      left--;
+      if(left < 1){
+        phase = (phase+1) % 4; left = 4;
+        if(phase === 0 && round > 4){
+          clearInterval(timers.b); timers.b = null;
+          state.breathes++; state.happiness = clamp(state.happiness+8,0,100); addXP(6);
+          save(); checkAch(); toast('Nice. Shoulders down 🌿'); render(); return;
+        }
+      }
+    },1000);
+  };
+}
+
+function renderNotes(body){
+  body.innerHTML = `<div class="card"><h2>Notes</h2>
+    <input type="text" id="nt" maxlength="60" placeholder="Title">
+    <textarea id="nb" placeholder="Whatever you need to get out of your head…"></textarea>
+    <button class="btn ghost" id="addn">Save note</button></div>
+    ${state.notes.length?`<div class="card"><h2>Saved (${state.notes.length})</h2>
+      ${state.notes.slice().reverse().map(n=>`<div class="entry">
+        <div class="d">${new Date(n.at).toLocaleString()}</div>
+        <div class="t"><strong>${esc(n.title)}</strong><br>${esc(n.body)}</div>
+        <button class="tick" data-delnote="${n.id}" style="margin-top:5px">✕</button></div>`).join('')}</div>`:''}`;
+  body.querySelector('#addn').onclick = ()=>{
+    const t = body.querySelector('#nt').value.trim(), b = body.querySelector('#nb').value.trim();
+    if(!t && !b) return toast('Write something first');
+    state.notes.push({id:'n'+Date.now(), title:t||'Untitled', body:b, at:Date.now()});
+    addXP(5); questProg('q:note'); state.happiness = clamp(state.happiness+2,0,100);
+    touchCare(); save(); checkAch(); render(); toast('Note saved 📓');
+  };
+  body.querySelectorAll('[data-delnote]').forEach(b=>b.onclick=()=>{
+    state.notes = state.notes.filter(n=>n.id!==b.dataset.delnote); save(); render();
+  });
+}
+
+/* ---------- goals ---------- */
+function renderGoals(view){
+  const open = state.goals.filter(g=>!g.done), done = state.goals.filter(g=>g.done);
+  const subjOptions = state.subjects.length ? state.subjects : SUBJECTS;
+  const topicOptions = state.topics;
+  view.innerHTML = `<div class="card"><h2>New goal</h2>
+    <select id="gsubj">${subjOptions.map(s=>`<option ${ui.goalSubject===s?'selected':''}>${esc(s)}</option>`).join('')}</select>
+    ${topicOptions.length?`<select id="gtopic">${topicOptions.map(t=>`<option value="${esc(t)}">${SUBJECT_ICON[t.split('|')[0]]||''} ${esc(topicOf(t))}</option>`).join('')}</select>`:''}
+    <input type="text" id="gt" maxlength="70" placeholder="e.g. Finish the worksheet, no phone">
+    <button class="btn" id="add">Add goal (+25 coins when done)</button></div>
+    <div class="card"><h2>Active (${open.length})</h2>
+    ${open.length?open.map(goalRow).join(''):'<p class="muted">No goals yet. Small ones count.</p>'}
+    <h3>Completed (${done.length})</h3>
+    ${done.length?done.map(goalRow).join(''):'<p class="muted">Nothing finished yet — that is fine.</p>'}</div>`;
+  view.querySelector('#gsubj').onchange = e=> ui.goalSubject = e.target.value;
+  view.querySelector('#add').onclick = ()=>{
+    const title = view.querySelector('#gt').value.trim();
+    if(!title) return toast('Give the goal a name');
+    state.goals.unshift({id:'g'+Date.now(), title, subject:view.querySelector('#gsubj').value, done:false, reward:25});
+    addXP(3); save(); render(); toast('Goal added 🎯');
+  };
+  view.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{
+    const g = state.goals.find(x=>x.id===b.dataset.goal); if(!g) return;
+    g.done = !g.done;
+    if(g.done){
+      state.coins += g.reward; state.goalsDone++; state.happiness = clamp(state.happiness+6,0,100);
+      touchCare(); addXP(10); questProg('q:goal'); toast(`+${g.reward} coins 🪙`); beep(760,.08);
+    }
+    save(); checkAch(); render();
+  });
+}
+function goalRow(g){
+  return `<div class="goal ${g.done?'done':''}">
+    <button class="tick" data-goal="${g.id}">${g.done?'✓':''}</button>
+    <div class="txt">${esc(g.title)}<div class="meta">${SUBJECT_ICON[g.subject]||''} ${esc(g.subject)} · 🪙 ${g.reward}</div></div></div>`;
+}
+
+/* ---------- shop ---------- */
+function renderShop(view){
+  const tabs = [['food','🍖 Food'],['gear','🧣 Gear'],['room','🏠 Rooms'],['sports','🏟️ Team Kit'],['boost','🛡️ Boosts']];
+  view.innerHTML = `<div class="card"><h2>Shop</h2>
+    <p class="muted">Coins come from care, goals, focus blocks and streak milestones.</p>
+    <div class="chips" style="margin-bottom:0">${tabs.map(([id,l])=>
+      `<button class="chip small ${ui.shopTab===id?'on':''}" data-st="${id}">${l}</button>`).join('')}</div></div>
+    <div id="shopbody"></div>`;
+  view.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{ ui.shopTab=b.dataset.st; ui.shopLimit=24; render(); });
+  const body = view.querySelector('#shopbody');
+
+  if(ui.shopTab === 'food'){
+    body.innerHTML = `<div class="card"><h2>Pantry: ${Object.values(state.pantry).reduce((a,b)=>a+b,0)} items</h2>
+      <div class="shopgrid">${FOODS.map(f=>`<div class="item"><div class="thumb">${f.icon}</div>
+        <div class="nm">${esc(f.name)}</div><div class="pr">🪙 ${f.price}</div>
+        ${state.pantry[f.id]?`<div class="own">×${state.pantry[f.id]} owned</div>`:''}
+        <button class="btn small" data-buy="${f.id}">Buy</button></div>`).join('')}</div></div>`;
+  } else if(ui.shopTab === 'gear'){
+    body.innerHTML = `<div class="card"><div class="shopgrid">${GEAR.map(g=>{
+      const owned = state.owned.includes(g.id), on = Object.values(state.equipped).includes(g.id);
+      return `<div class="item"><div class="thumb" style="background:linear-gradient(120deg,${g.c1},${g.c2})">${g.icon}</div>
+        <div class="nm">${esc(g.name)}</div><div class="pr">🪙 ${g.price}</div>
+        ${owned?`<button class="btn small ${on?'mint':''}" data-equip="${g.id}">${on?'Worn':'Wear'}</button>`
+          :`<button class="btn small" data-buy="${g.id}">Buy</button>`}</div>`;
+    }).join('')}</div></div>`;
+  } else if(ui.shopTab === 'room'){
+    body.innerHTML = `<div class="card"><div class="shopgrid">${ROOMS.map(r=>{
+      const owned = state.owned.includes(r.id) || r.price === 0;
+      const on = state.equipped.room === r.id;
+      return `<div class="item"><div class="thumb">${r.icon}</div><div class="nm">${esc(r.name)}</div>
+        <div class="pr">${r.price?'🪙 '+r.price:'Free'}</div>
+        ${owned?`<button class="btn small ${on?'mint':''}" data-room="${r.id}">${on?'Set':'Set'}</button>`
+          :`<button class="btn small" data-buy="${r.id}">Buy</button>`}</div>`;
+    }).join('')}</div></div>`;
+  } else if(ui.shopTab === 'boost'){
+    body.innerHTML = `<div class="card">${BOOSTS.map(b=>`<div class="item" style="margin-bottom:10px">
+      <div class="thumb">${b.icon}</div><div class="nm">${esc(b.name)}</div>
+      <div class="muted">${esc(b.desc)}</div><div class="pr">🪙 ${b.price}</div>
+      <button class="btn small" data-buy="${b.id}">Buy</button></div>`).join('')}
+      ${state.shieldUntil>Date.now()?`<p class="muted">🛡️ Shield active ${Math.ceil((state.shieldUntil-Date.now())/DAY)} more day(s).</p>`:''}
+      </div>`;
+  } else {
+    const leagues = ['All','NFL','NBA','MLB','NHL','MLS','CFL','WNBA'];
+    const list = TEAM_ITEMS.filter(t=>{
+      const okL = ui.shopLeague==='All' || t.league===ui.shopLeague;
+      const okQ = !ui.shopQuery || t.name.toLowerCase().includes(ui.shopQuery.toLowerCase());
+      return okL && okQ;
+    });
+    body.innerHTML = `<div class="card"><input type="search" id="q" placeholder="Search team…" value="${esc(ui.shopQuery)}">
+      <div class="chips">${leagues.map(l=>`<button class="chip small ${ui.shopLeague===l?'on':''}" data-l="${l}">${l}</button>`).join('')}</div>
+      <p class="muted">${list.length} items · kits for every US & Canadian pro team</p>
+      <div class="shopgrid">${list.slice(0,ui.shopLimit).map(t=>{
+        const owned = state.owned.includes(t.id), on = Object.values(state.equipped).includes(t.id);
+        return `<div class="item"><div class="thumb" style="background:linear-gradient(120deg,${t.c1},${t.c2})">${t.icon}</div>
+          <div class="nm">${esc(t.name)}</div><div class="pr">🪙 ${t.price}</div>
+          ${owned?`<button class="btn small ${on?'mint':''}" data-equip="${t.id}">${on?'Worn':'Wear'}</button>`
+            :`<button class="btn small" data-buy="${t.id}">Buy</button>`}</div>`;
+      }).join('')}</div>
+      ${list.length>ui.shopLimit?`<button class="btn ghost" id="more" style="margin-top:12px">Show more</button>`:''}</div>`;
+    body.querySelector('#q').oninput = e=>{ ui.shopQuery = e.target.value; ui.shopLimit=24; renderShop(view); };
+    body.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{ ui.shopLeague=b.dataset.l; ui.shopLimit=24; render(); });
+    if(body.querySelector('#more')) body.querySelector('#more').onclick = ()=>{ ui.shopLimit += 24; render(); };
+  }
+  body.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>buy(b.dataset.buy));
+  body.querySelectorAll('[data-equip]').forEach(b=>b.onclick=()=>equip(b.dataset.equip));
+  body.querySelectorAll('[data-room]').forEach(b=>b.onclick=()=>{ state.equipped.room = b.dataset.room; save(); render(); });
+}
+function buy(id){
+  const it = findItem(id);
+  if(!it) return;
+  if(state.coins < it.price) return toast('Not enough coins 🪙');
+  state.coins -= it.price; state.purchases++;
+  if(id === 'b:shield'){
+    state.shieldUntil = Math.max(state.shieldUntil, Date.now()) + 7*DAY;
+    toast('🛡️ Shield active for 7 days');
+  } else if(id === 'b:snack'){
+    for(let i=0;i<3;i++){ const f = FOODS[Math.floor(Math.random()*FOODS.length)]; state.pantry[f.id] = (state.pantry[f.id]||0)+1; }
+    toast('🎁 Treats in the pantry');
+  } else if(id === 'b:double'){
+    state.xpBonusUntil = Date.now() + DAY; toast('✨ Double XP for 24h');
+  } else if(id.startsWith('f:')){
+    state.pantry[id] = (state.pantry[id]||0)+1; toast(`${it.icon} in the pantry`);
+  } else if(id.startsWith('r:')){
+    if(!state.owned.includes(id)) state.owned.push(id);
+    state.equipped.room = id; toast(`${it.icon} room set`);
+  } else {
+    if(!state.owned.includes(id)) state.owned.push(id);
+    toast(`${it.icon} purchased`);
+  }
+  beep(620,.05); touchCare(); addXP(5); save(); checkAch(); render();
+}
+function equip(id){
+  const it = findItem(id);
+  if(!it || !it.slot) return;
+  state.equipped[it.slot] = state.equipped[it.slot] === id ? null : id;
+  beep(700,.04); save(); render();
+}
+
+/* ---------- pet ---------- */
+function renderPet(view){
+  const p = state.pet;
+  const tabs = [['overview','🐾 Overview'],['struggles','🔍 Struggles'],['custom','🎨 Style'],
+    ['stats','📊 Stats'],['awards','🏅 Awards'],['journal','📔 Journal'],['settings','⚙️ Settings']];
+  view.innerHTML = `<div class="petstage">${petSVG(p,{sad:state.happiness<35})}</div>
+    <div class="tabs">${tabs.map(([id,l])=>`<button class="chip small ${ui.petTab===id?'on':''}" data-pt="${id}">${l}</button>`).join('')}</div>
+    <div id="petbody"></div>`;
+  view.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{ ui.petTab=b.dataset.pt; render(); });
+  const body = view.querySelector('#petbody');
+  if(ui.petTab==='overview') petOverview(body);
+  else if(ui.petTab==='struggles') petStruggles(body);
+  else if(ui.petTab==='custom') petCustom(body);
+  else if(ui.petTab==='stats') petStats(body);
+  else if(ui.petTab==='awards') petAwards(body);
+  else if(ui.petTab==='journal') petJournal(body);
+  else petSettings(body);
+}
+function petOverview(body){
+  const p = state.pet, age = Math.floor((Date.now()-(p.bornOn||Date.now()))/DAY);
+  body.innerHTML = `<div class="card"><h2>${esc(p.name)} · ${p.type}</h2>
+    <p class="muted">Age ${age} day${age===1?'':'s'} · Best streak ${state.best} · Level ${state.level}</p>
+    <div class="badge" style="margin-bottom:8px">🔥 ${state.streak}-day streak</div>
+    <div class="muted">Last care: ${state.lastCare?daysSince(state.lastCare)+' day(s) ago':'never'} ·
+      ${state.shieldUntil>Date.now()?`🛡️ shielded ${Math.ceil((state.shieldUntil-Date.now())/DAY)}d`:'⚠️ no shield'}</div>
+    <h3>Tricks (${state.tricks.length}/${TRICKS.length})</h3>
+    ${TRICKS.map(t=>{
+      const known = state.tricks.includes(t.id), locked = state.level < t.lvl;
+      return `<div class="trickrow"><span>${known?'⭐':'🔒'}</span><span>${t.name}</span>
+        <span class="muted" style="margin-left:auto">lvl ${t.lvl}</span>
+        ${known?'':`<button class="btn small ghost" data-trick="${t.id}" ${locked?'disabled':''} style="margin-left:6px">Teach</button>`}</div>`;
+    }).join('')}
+    <p class="muted" style="margin-top:8px">Training a trick = +15 coins and a big happiness boost.</p></div>
+    <div class="card"><h2>Wearing</h2>
+      ${['jersey','cap','accessory'].map(slot=>{
+        const it = state.equipped[slot] ? findItem(state.equipped[slot]) : null;
+        return `<div class="step"><span>${slot}:</span><span class="lbl">${it?esc(it.name):'—'}</span>
+          ${it?`<button class="tick" data-equip="${it.id}" style="margin-left:auto">✕</button>`:''}</div>`;
+      }).join('')}
+      <button class="btn ghost" id="shopbtn" style="margin-top:10px">Go to shop</button></div>
+    <div class="card"><h2>Pantry</h2>
+      ${Object.keys(state.pantry).length?Object.entries(state.pantry).map(([k,n])=>{
+        const f = FOODS.find(x=>x.id===k);
+        return `<div class="step"><span>${f?f.icon:'🍽️'}</span><span class="lbl">${f?esc(f.name):k}</span><span style="margin-left:auto">×${n}</span></div>`;
+      }).join(''):'<p class="muted">Empty. Buy food in the shop.</p>'}</div>
+    <div class="card"><h2>The rules</h2>
+      <p class="muted">Miss a full week of care with no shield and your pet dies. Revive costs 350 coins.
+      Streak milestones at 3, 7, 14 and 30 days pay coins. Daily care is feed, play, brush, study.</p></div>`;
+  body.querySelectorAll('[data-equip]').forEach(b=>b.onclick=()=>equip(b.dataset.equip));
+  body.querySelector('#shopbtn').onclick = ()=>{ ui.tab='shop'; render(); };
+  body.querySelectorAll('[data-trick]').forEach(b=>b.onclick=()=>{
+    const t = TRICKS.find(x=>x.id===b.dataset.trick);
+    if(!t || state.tricks.includes(t.id)) return;
+    state.tricks.push(t.id); state.coins += 15;
+    state.happiness = clamp(state.happiness+20,0,100);
+    touchCare(); addXP(12); save(); checkAch(); render();
+    toast(`${state.pet.name} learned ${t.name}! ⭐`); beep(840,.1);
+  });
+}
+function petStruggles(body){
+  body.innerHTML = `<div class="card">
+    <h2>What you're struggling with</h2>
+    <p>Be specific. These power the nudges, quiz subject and goal suggestions.</p>
+    ${state.topics.length ? state.topics.map(t=>{
+      const sj = t.split('|')[0];
+      return `<div class="struggle">
+        <span style="font-size:17px">${SUBJECT_ICON[sj]||'📌'}</span>
+        <span class="grow">${esc(topicOf(t))}<div class="sbj">${esc(sj)}</div></span>
+        <button class="btn small ghost" data-practice="${esc(t)}">Practice</button>
+        <button class="tick" data-rm="${esc(t)}">✕</button>
+      </div>`;
+    }).join('') : '<p class="muted">Nothing listed yet.</p>'}
+    <hr>
+    <h3>Add a struggle</h3>
+    <select id="sj">${SUBJECTS.map(s=>`<option>${esc(s)}</option>`).join('')}</select>
+    <input type="text" id="tv" maxlength="40" placeholder="e.g. long division">
+    <button class="btn ghost" id="addt">Add</button>
+  </div>
+  <div class="card">
+    <h2>Subjects you're tracking</h2>
+    <div class="chips">${SUBJECTS.map(s=>`<button class="chip small ${state.subjects.includes(s)?'on':''}" data-sub="${s}">${SUBJECT_ICON[s]} ${esc(s)}</button>`).join('')}</div>
+    <p class="muted">Remove all struggles for a subject and it drops off automatically.</p>
+  </div>`;
+  body.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{
+    state.topics = state.topics.filter(t=>t!==b.dataset.rm);
+    const sj = b.dataset.rm.split('|')[0];
+    if(!state.topics.some(t=>t.startsWith(sj+'|'))) state.subjects = state.subjects.filter(x=>x!==sj);
+    save(); render();
+  });
+  body.querySelectorAll('[data-practice]').forEach(b=>b.onclick=()=>{
+    ui.cardSubject = b.dataset.practice.split('|')[0]; ui.studyTab = 'quiz';
+    ui.quizIdx = null; ui.quizShown = false; ui.tab = 'study'; render();
+  });
+  body.querySelector('#addt').onclick = ()=>{
+    const v = body.querySelector('#tv').value.trim();
+    if(!v) return toast('Type the struggle');
+    const sj = body.querySelector('#sj').value;
+    const k = sj + '|' + v;
+    if(!state.topics.includes(k)) state.topics.push(k);
+    if(!state.subjects.includes(sj)) state.subjects.push(sj);
+    save(); checkAch(); render(); toast('Added');
+  };
+  body.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{
+    const s = b.dataset.sub;
+    if(state.subjects.includes(s)){
+      state.subjects = state.subjects.filter(v=>v!==s);
+      state.topics = state.topics.filter(t=>!t.startsWith(s+'|'));
+    } else {
+      state.subjects.push(s);
+    }
+    save(); render();
+  });
+}
+function petCustom(body){
+  const p = state.pet;
+  body.innerHTML = `<div class="card"><h2>Fur color</h2>
+    <div class="chips">${FUR_COLORS.map(c=>`<button class="chip swatch" style="background:${c};${p.fur===c?'outline:3px solid #f2668b':''}" data-c="${c}"></button>`).join('')}</div>
+    <h2>Pattern</h2>
+    <div class="chips">${PATTERNS.map(([id,l])=>`<button class="chip small ${p.pattern===id?'on':''}" data-pt2="${id}">${l}</button>`).join('')}</div>
+    <h2>Name</h2>
+    <input type="text" id="rn" maxlength="14" value="${esc(p.name)}">
+    <button class="btn ghost" id="savepet">Save changes</button></div>
+    <div class="card"><h2>Owned wardrobe</h2>
+      <div class="shopgrid">${state.owned.filter(i=>i.startsWith('kit:')||i.startsWith('g:')).map(id=>{
+        const it = findItem(id); if(!it) return '';
+        const on = Object.values(state.equipped).includes(id);
+        return `<div class="item"><div class="thumb" style="background:linear-gradient(120deg,${it.c1},${it.c2})">${it.icon}</div>
+          <div class="nm">${esc(it.name)}</div>
+          <button class="btn small ${on?'mint':''}" data-equip="${id}">${on?'Worn':'Wear'}</button></div>`;
+      }).join('') || '<p class="muted">Nothing yet.</p>'}</div></div>`;
+  body.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{ p.fur=b.dataset.c; save(); render(); });
+  body.querySelectorAll('[data-pt2]').forEach(b=>b.onclick=()=>{ p.pattern=b.dataset.pt2; save(); render(); });
+  body.querySelector('#savepet').onclick = ()=>{
+    const n = body.querySelector('#rn').value.trim();
+    if(n) state.pet.name = n.slice(0,14);
+    save(); render(); toast('Looking good ✨');
+  };
+  body.querySelectorAll('[data-equip]').forEach(b=>b.onclick=()=>equip(b.dataset.equip));
+}
+function last7(){
+  const out = [];
+  for(let i=6;i>=0;i--) out.push(Date.now()-i*DAY);
+  return out;
+}
+function petStats(body){
+  const week = last7();
+  const mins = week.map(d=>state.studyLog[new Date(d).toDateString()]||0);
+  const careDays = week.map(d=>state.careLog.some(c=>new Date(c).toDateString()===new Date(d).toDateString()));
+  body.innerHTML = `<div class="card"><h2>Last 7 days</h2>
+    <div class="cal">${week.map((d,i)=>`<div class="${careDays[i]?'on':''} ${new Date(d).toDateString()===todayKey()?'today':''}">
+      ${new Date(d).getDate()}</div>`).join('')}</div>
+    <div class="muted">Care days: ${careDays.filter(Boolean).length}/7 · Study minutes: ${mins.reduce((a,b)=>a+b,0)}</div>
+    <h3>Study minutes trend</h3>
+    <div class="trend">${mins.map(m=>`<div style="height:${clamp(m/60*70,4,70)}px"></div>`).join('')}</div></div>
+    <div class="card"><h2>All time</h2>
+      <div class="step"><span>🔥</span><span class="lbl">Best streak</span><span style="margin-left:auto">${state.best} days</span></div>
+      <div class="step"><span>🎯</span><span class="lbl">Goals finished</span><span style="margin-left:auto">${state.goalsDone}</span></div>
+      <div class="step"><span>📚</span><span class="lbl">Homework uploaded</span><span style="margin-left:auto">${state.hwCount}</span></div>
+      <div class="step"><span>🃏</span><span class="lbl">Cards mastered</span><span style="margin-left:auto">${state.cardsMastered}</span></div>
+      <div class="step"><span>🧠</span><span class="lbl">Quiz answers right</span><span style="margin-left:auto">${state.quizRight}</span></div>
+      <div class="step"><span>🛍️</span><span class="lbl">Items bought</span><span style="margin-left:auto">${state.purchases}</span></div>
+      <div class="step"><span>📈</span><span class="lbl">Level</span><span style="margin-left:auto">${state.level}</span></div></div>
+    <div class="card"><h2>Grade tracker</h2>
+      ${state.grades.length?state.grades.map(g=>`<div class="step"><span>${SUBJECT_ICON[g.subject]||''}</span>
+        <span class="lbl">${esc(g.title)}</span><span style="margin-left:auto">${esc(g.score)}</span>
+        <button class="tick" data-delgrade="${g.id}">✕</button></div>`).join(''):'<p class="muted">Log assignments to spot patterns.</p>'}
+      <input type="text" id="gtitle" maxlength="40" placeholder="Assignment">
+      <div class="row">
+        <select id="gsub">${SUBJECTS.map(s=>`<option>${esc(s)}</option>`).join('')}</select>
+        <input type="number" id="gscore" placeholder="%" min="0" max="100">
+      </div>
+      <button class="btn ghost" id="addgrade">Add grade</button></div>
+    <div class="card"><h2>Class schedule</h2>
+      ${state.schedule.length?state.schedule.map(c=>`<div class="step"><span>🕘</span>
+        <span class="lbl">${esc(c.day)} · ${esc(c.time)} · ${esc(c.name)}</span>
+        <button class="tick" data-delcls="${c.id}" style="margin-left:auto">✕</button></div>`).join(''):'<p class="muted">Add classes so you know what is coming.</p>'}
+      <div class="row">
+        <select id="sday">${['Mon','Tue','Wed','Thu','Fri'].map(d=>`<option>${d}</option>`).join('')}</select>
+        <input type="text" id="stime" maxlength="8" placeholder="9:00">
+      </div>
+      <input type="text" id="sname" maxlength="30" placeholder="Class name">
+      <button class="btn ghost" id="addcls">Add class</button></div>`;
+  body.querySelector('#addgrade').onclick = ()=>{
+    const t = body.querySelector('#gtitle').value.trim(), sc = body.querySelector('#gscore').value;
+    if(!t || sc === '') return toast('Need a name and score');
+    state.grades.push({id:'gr'+Date.now(), title:t, subject:body.querySelector('#gsub').value, score:sc+'%'});
+    save(); render();
+  };
+  body.querySelectorAll('[data-delgrade]').forEach(b=>b.onclick=()=>{
+    state.grades = state.grades.filter(g=>g.id!==b.dataset.delgrade); save(); render();
+  });
+  body.querySelector('#addcls').onclick = ()=>{
+    const n = body.querySelector('#sname').value.trim(), t = body.querySelector('#stime').value.trim() || '—';
+    if(!n) return toast('Name the class');
+    state.schedule.push({id:'sc'+Date.now(), day:body.querySelector('#sday').value, time:t, name:n});
+    save(); render();
+  };
+  body.querySelectorAll('[data-delcls]').forEach(b=>b.onclick=()=>{
+    state.schedule = state.schedule.filter(c=>c.id!==b.dataset.delcls); save(); render();
+  });
+}
+function petAwards(body){
+  body.innerHTML = `<div class="card"><h2>${state.achievements.length}/${ACHIEVEMENTS.length} unlocked</h2>
+    <div class="awards">${ACHIEVEMENTS.map(a=>{
+      const on = state.achievements.includes(a.id);
+      return `<div class="award ${on?'unlocked':''}"><div class="ic">${a.ic}</div>
+        <div class="nm">${esc(a.name)}</div><div class="ds">${esc(a.ds)}</div>
+        <div class="ds" style="color:#a5761b">🪙 ${a.coins}</div></div>`;
+    }).join('')}</div></div>`;
+}
+function petJournal(body){
+  const moods = ['😩','😕','😐','🙂','😄'];
+  body.innerHTML = `<div class="card"><h2>Mood check-in</h2>
+    <div class="moods">${moods.map((m,i)=>`<button data-mood="${i}">${m}</button>`).join('')}</div>
+    <p class="muted" style="margin-top:9px">Moods nudge your pet's happiness a little. Be honest.</p></div>
+    <div class="card"><h2>Journal</h2>
+      <textarea id="jbody" placeholder="How did studying go today?"></textarea>
+      <button class="btn ghost" id="addj">Save entry</button></div>
+    ${state.journal.length?`<div class="card"><h2>Past entries</h2>
+      ${state.journal.slice().reverse().map(j=>`<div class="entry">
+        <div class="d">${new Date(j.at).toLocaleString()} ${moods[j.mood]||''}</div>
+        <div class="t">${esc(j.body)}</div></div>`).join('')}</div>`:''}`;
+  body.querySelectorAll('[data-mood]').forEach(b=>b.onclick=()=>{
+    const v = +b.dataset.mood;
+    state.journal.push({id:'j'+Date.now(), at:Date.now(), mood:v, body:'(mood only)'});
+    state.happiness = clamp(state.happiness + (v-2)*4, 0, 100);
+    save(); render(); toast('Mood logged');
+  });
+  body.querySelector('#addj').onclick = ()=>{
+    const v = body.querySelector('#jbody').value.trim();
+    if(!v) return toast('Write something');
+    state.journal.push({id:'j'+Date.now(), at:Date.now(), mood:2, body:v});
+    addXP(5); touchCare(); save(); render(); toast('Entry saved 📔');
+  };
+}
+function petSettings(body){
+  body.innerHTML = `<div class="card"><h2>Account</h2>
+    <div class="step"><span>👤</span><span class="lbl">Signed in as</span>
+      <span style="margin-left:auto" class="userpill">${esc(currentUser)}</span></div>
+    <button class="btn ghost" id="logout" style="margin-top:10px">Log out</button>
+    <p class="muted" style="margin-top:8px">Your pet, coins and progress stay saved to this account in this browser.</p></div>
+    <div class="card"><h2>Settings</h2>
+      <div class="step"><span>🔊</span><span class="lbl">Sound effects</span>
+        <button class="btn small ${state.sound?'mint':'ghost'}" id="sound" style="margin-left:auto">${state.sound?'On':'Off'}</button></div>
+      <div class="step"><span>🎨</span><span class="lbl">Replay setup</span>
+        <button class="btn small ghost" id="reon" style="margin-left:auto">Replay</button></div>
+      <div class="step"><span>🗑️</span><span class="lbl">Wipe this account</span>
+        <button class="btn small ghost" id="wipe" style="margin-left:auto">Reset</button></div></div>
+    <div class="card"><h2>About</h2>
+      <p class="muted">Study Buddy is a prototype. Accounts are stored in this browser only — no server, so no password
+      reset. The death rule is real: a full week with no care and no Safe Streak Shield and your pet dies.
+      Reviving costs 350 coins.</p></div>`;
+  body.querySelector('#logout').onclick = logoutUser;
+  body.querySelector('#sound').onclick = ()=>{ state.sound = !state.sound; save(); render(); };
+  body.querySelector('#reon').onclick = ()=>{
+    draft = {step:0,type:null,name:'',fur:FUR_COLORS[0],pattern:'plain',subjects:[],topics:[],activeSubject:null};
+    state.onboarded = false; save(); render();
+  };
+  body.querySelector('#wipe').onclick = ()=>{
+    if(!confirm('Erase this account and everything in it?')) return;
+    state = freshState();
+    draft = {step:0,type:null,name:'',fur:FUR_COLORS[0],pattern:'plain',subjects:[],topics:[],activeSubject:null};
+    save(); ui.tab = 'home'; render(); toast('Account wiped');
+  };
+}
+
+/* ---------- boot ---------- */
+loadAccounts();
+const session = localStorage.getItem(SESSION_KEY);
+if(session && accounts[session]){
+  currentUser = session;
+  state = Object.assign(freshState(), accounts[session].state || {});
+  if(!currentUser) localStorage.removeItem(SESSION_KEY);
+}
+checkVitals();
+render();
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden && currentUser){ checkVitals(); render(); } });
+setInterval(()=>{ if(currentUser) checkVitals(); }, 60000);
+</script>
+</body>
+</html>
